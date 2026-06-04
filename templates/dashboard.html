@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+{% block title %}Tableau de bord{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <h1 class="page-title">Ligue Norballe</h1>
+    <p class="page-subtitle">{% if current_season %}Saison {{ current_season }}{% else %}Toutes les saisons{% endif %} — statistiques</p>
+  </div>
+  {% if seasons %}
+  <form method="GET" style="display:flex;gap:0.5rem;align-items:center">
+    <select name="season" class="form-select" onchange="this.form.submit()">
+      <option value="">Toutes les saisons</option>
+      {% for s in seasons %}<option value="{{ s }}" {% if s == current_season %}selected{% endif %}>Saison {{ s }}</option>{% endfor %}
+    </select>
+  </form>
+  {% endif %}
+</div>
+
+<!-- Teams standings -->
+<div class="grid-2">
+  {% for td in team_data %}
+  <a href="{{ url_for('team', team_id=td.team.id) }}" class="team-card" style="--team-color: {{ td.team.color }}">
+    <div class="team-card-header">
+      <div class="team-abbr" style="background: {{ td.team.color }}">{{ td.team.abbr }}</div>
+      <div>
+        <div class="team-card-name">{{ td.team.name }}</div>
+        <div class="team-record">{{ td.wins }}V – {{ td.losses }}D {% if td.ties > 0 %} – {{ td.ties }}N{% endif %}</div>
+      </div>
+      {% set total_games = td.wins + td.losses + td.ties %}
+      <div class="win-pct">
+        <span class="win-pct-num">{% if total_games > 0 %}{{ "%.3f"|format(td.wins / total_games) }}{% else %}.000{% endif %}</span>
+        <span class="win-pct-label">PCT</span>
+      </div>
+    </div>
+    <div class="team-quick-stats">
+      <div class="qs" data-tip="Moyenne au bâton"><span class="qs-val">{{ td.totals.avg or '.000' }}</span><span class="qs-label">MOY</span></div>
+      <div class="qs" data-tip="Coups de circuit"><span class="qs-val">{{ td.totals.hr or 0 }}</span><span class="qs-label">CC</span></div>
+      <div class="qs" data-tip="Tours complets (points)"><span class="qs-val" style="color:#ffd700">{{ td.totals.runs or 0 }}</span><span class="qs-label">TC</span></div>
+      <div class="qs" data-tip="Coups sûrs"><span class="qs-val">{{ td.totals.hits or 0 }}</span><span class="qs-label">H</span></div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+
+<!-- Leaders -->
+<div class="section-title">Meneurs de la ligue</div>
+<div class="grid-3">
+
+  <div class="leaders-card">
+    <div class="leaders-title">🏏 Moyenne au bâton</div>
+    {% for p in leaders_avg %}
+    <a href="{{ url_for('player', player_id=p.id) }}" class="leader-row">
+      <span class="leader-rank">{{ loop.index }}</span>
+      {% if p.photo_path %}
+        <img class="leader-avatar" src="/uploads/{{ p.photo_path }}" alt="{{ p.name }}"/>
+      {% else %}
+        <div class="leader-avatar-placeholder">{{ p.name[0] }}</div>
+      {% endif %}
+      <span class="leader-name">{{ p.name }}</span>
+      <span class="leader-team" style="color:{{ p.color }}">{{ p.team_name }}</span>
+      <span class="leader-stat">{{ p.avg }}</span>
+    </a>
+    {% else %}<p class="empty-msg">Aucune statistique</p>
+    {% endfor %}
+  </div>
+
+  <div class="leaders-card">
+    <div class="leaders-title">💥 Coups de circuit</div>
+    {% for p in leaders_hr %}
+    <a href="{{ url_for('player', player_id=p.id) }}" class="leader-row">
+      <span class="leader-rank">{{ loop.index }}</span>
+      {% if p.photo_path %}
+        <img class="leader-avatar" src="/uploads/{{ p.photo_path }}" alt="{{ p.name }}"/>
+      {% else %}
+        <div class="leader-avatar-placeholder">{{ p.name[0] }}</div>
+      {% endif %}
+      <span class="leader-name">{{ p.name }}</span>
+      <span class="leader-team" style="color:{{ p.color }}">{{ p.team_name }}</span>
+      <span class="leader-stat">{{ p.hr }}</span>
+    </a>
+    {% else %}<p class="empty-msg">Aucune statistique</p>
+    {% endfor %}
+  </div>
+
+  <div class="leaders-card">
+    <div class="leaders-title">⬟ Tours complets</div>
+    {% for p in leaders_runs %}
+    <a href="{{ url_for('player', player_id=p.id) }}" class="leader-row">
+      <span class="leader-rank">{{ loop.index }}</span>
+      {% if p.photo_path %}
+        <img class="leader-avatar" src="/uploads/{{ p.photo_path }}" alt="{{ p.name }}"/>
+      {% else %}
+        <div class="leader-avatar-placeholder">{{ p.name[0] }}</div>
+      {% endif %}
+      <span class="leader-name">{{ p.name }}</span>
+      <span class="leader-team" style="color:{{ p.color }}">{{ p.team_name }}</span>
+      <span class="leader-stat" style="color:#ffd700">{{ p.runs }}</span>
+    </a>
+    {% else %}<p class="empty-msg">Aucune statistique</p>
+    {% endfor %}
+  </div>
+
+</div>
+
+<!-- Recent Matches -->
+<div class="section-title">Matchs récents</div>
+{% if recent_matches %}
+<div class="matches-list">
+  {% for m in recent_matches %}
+  <a href="{{ url_for('match_detail', match_id=m.id) }}" class="match-row">
+    <span class="match-date">{{ m.date|format_date }}</span>
+    <div class="match-teams">
+      <span class="match-team" style="color: {{ m.home_color }}">{{ m.home_name }}</span>
+      <span class="match-score">{{ m.home_score }} – {{ m.away_score }}</span>
+      <span class="match-team" style="color: {{ m.away_color }}">{{ m.away_name }}</span>
+    </div>
+    {% if m.home_score > m.away_score %}
+      <span class="match-winner" style="color: {{ m.home_color }}">{{ m.home_abbr }} gagne</span>
+    {% elif m.away_score > m.home_score %}
+      <span class="match-winner" style="color: {{ m.away_color }}">{{ m.away_abbr }} gagne</span>
+    {% else %}
+      <span class="match-winner">Égalité</span>
+    {% endif %}
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <p>Aucun match joué pour l'instant.</p>
+  <a href="{{ url_for('match_add') }}" class="btn btn-primary">Ajouter le premier match</a>
+</div>
+{% endif %}
+
+{% if chart_team_data|length >= 2 and chart_team_data[0]['vals'][0] > 0 %}
+<div class="section-title">Comparaison des équipes</div>
+<div class="chart-container" style="max-height:300px">
+  <canvas id="teamCompChart"></canvas>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if chart_team_data|length >= 2 %}
+<script>
+const ctd = {{ chart_team_data | tojson }};
+const clabels = {{ chart_labels | tojson }};
+new Chart(document.getElementById('teamCompChart'), {
+  type: 'radar',
+  data: {
+    labels: clabels,
+    datasets: ctd.map(t => ({
+      label: t.name,
+      data: t.vals,
+      borderColor: t.color,
+      backgroundColor: t.color + '33',
+      pointBackgroundColor: t.color,
+    }))
+  },
+  options: {
+    responsive: true, maintainAspectRatio: true,
+    plugins: { legend: { labels: { color: '#e6edf3' } } },
+    scales: {
+      r: {
+        ticks: { color: '#8b949e', backdropColor: 'transparent' },
+        grid: { color: '#30363d' },
+        pointLabels: { color: '#e6edf3', font: { size: 12 } }
+      }
+    }
+  }
+});
+</script>
+{% endif %}
+{% endblock %}

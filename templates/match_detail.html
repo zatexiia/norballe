@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Match du {{ match.date|format_date }}{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+  <a href="{{ url_for('matches') }}" class="back-link">← Matchs</a>
+  <div class="header-actions">
+    <a href="{{ url_for('match_edit', match_id=match.id) }}" class="btn btn-secondary">Modifier</a>
+    <form method="POST" action="{{ url_for('match_delete', match_id=match.id) }}"
+          onsubmit="return confirm('Supprimer ce match?')">
+      <button type="submit" class="btn btn-danger">Supprimer</button>
+    </form>
+  </div>
+</div>
+
+<div class="scoreboard">
+  <div class="scoreboard-date">{{ match.date|format_date }}</div>
+  <div class="scoreboard-main">
+    <div class="scoreboard-team {% if match.home_score > match.away_score %}scoreboard-winner{% endif %}">
+      <div class="scoreboard-team-name" style="color: {{ match.home_color }}">{{ match.home_name }}</div>
+      <div class="scoreboard-score" style="color: {{ match.home_color }}">{{ match.home_score }}</div>
+      <div class="scoreboard-label">Locale</div>
+    </div>
+    <div class="scoreboard-vs">VS</div>
+    <div class="scoreboard-team {% if match.away_score > match.home_score %}scoreboard-winner{% endif %}">
+      <div class="scoreboard-team-name" style="color: {{ match.away_color }}">{{ match.away_name }}</div>
+      <div class="scoreboard-score" style="color: {{ match.away_color }}">{{ match.away_score }}</div>
+      <div class="scoreboard-label">Visiteur</div>
+    </div>
+  </div>
+  {% if match.notes %}
+  <div class="scoreboard-notes">{{ match.notes }}</div>
+  {% endif %}
+  {% if match.photo_path %}
+  <div class="match-photo-container">
+    <img src="/uploads/{{ match.photo_path }}" alt="Feuille de match" class="match-photo-thumb" onclick="this.classList.toggle('match-photo-full')"/>
+    <p class="form-hint">Cliquez pour agrandir</p>
+  </div>
+  {% endif %}
+</div>
+
+{% macro stats_table(team_name, team_color, stats_list) %}
+<div class="match-team-stats">
+  <h3 style="color: {{ team_color }}; border-bottom: 2px solid {{ team_color }}; padding-bottom: 0.5rem">{{ team_name }}</h3>
+  {% if stats_list %}
+  <div class="table-responsive">
+  <table class="stats-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Joueur</th>
+        <th data-tip="Passages au bâton">AB</th>
+        <th data-tip="Coups sûrs (Hits)">H</th>
+        <th data-tip="Simples (1 but)">1B</th>
+        <th data-tip="Doubles (2 buts)">2B</th>
+        <th data-tip="Coups de circuit">CC</th>
+        <th data-tip="Tours complets (points marqués)">TC</th>
+        <th data-tip="Moyenne au bâton (H ÷ AB)">MOY</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in stats_list %}
+      <tr>
+        <td class="num-cell">{{ s.number or '—' }}</td>
+        <td>
+          <a href="{{ url_for('player', player_id=s.player_id) }}" class="player-link">{{ s.name }}</a>
+          {% if s.is_sub %}<span class="sub-badge sub-badge-sm">SUB</span>{% endif %}
+        </td>
+        <td>{{ s.ab }}</td>
+        <td>{{ s.hits or 0 }}</td>
+        <td>{{ s.singles }}</td>
+        <td>{{ s.doubles }}</td>
+        <td>{{ s.hr }}</td>
+        <td style="color:#ffd700;font-weight:700">{{ s.runs or 0 }}</td>
+        <td class="highlight">{{ s.avg }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr class="totals-row">
+        <td colspan="2"><strong>TOTAL</strong></td>
+        <td>{{ stats_list|sum(attribute='ab') }}</td>
+        <td>{{ stats_list|sum(attribute='hits') }}</td>
+        <td>{{ stats_list|sum(attribute='singles') }}</td>
+        <td>{{ stats_list|sum(attribute='doubles') }}</td>
+        <td>{{ stats_list|sum(attribute='hr') }}</td>
+        <td style="color:#ffd700;font-weight:700">{{ stats_list|sum(attribute='runs') }}</td>
+        <td>—</td>
+      </tr>
+    </tfoot>
+  </table>
+  </div>
+  {% else %}
+  <p class="empty-msg">Aucune statistique saisie.</p>
+  {% endif %}
+</div>
+{% endmacro %}
+
+{{ stats_table(match.home_name, match.home_color, home_stats) }}
+{{ stats_table(match.away_name, match.away_color, away_stats) }}
+{% endblock %}

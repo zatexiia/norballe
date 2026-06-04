@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Subs — Ligue de Balle Molle</title>
+  <link rel="stylesheet" href="static/css/style.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>.local-only{display:none!important}.static-banner{display:block!important}</style><div class="static-banner" style="display:none">Site public — lecture seule</div></head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-brand">
+    <a href="index.html" class="brand-link">
+      <span class="brand-icon">⚾</span>
+      <span class="brand-name">NORBALLE</span>
+    </a>
+  </div>
+  <ul class="navbar-menu">
+    <li><a href="index.html" class="nav-link ">Tableau de bord</a></li>
+    <li><a href="leaderboard.html" class="nav-link ">Classement</a></li>
+    <li><a href="head-to-head.html" class="nav-link ">Face-à-face</a></li>
+    <li><a href="joueurs.html" class="nav-link ">Joueurs</a></li>
+    <li><a href="matches.html" class="nav-link ">Matchs</a></li>
+    <li class="local-only"><a href="/match/add" class="nav-link nav-cta">+ Nouveau match</a></li>
+    <li class="local-only"><a href="/settings" class="nav-link ">⚙</a></li>
+    <li class="local-only"><a href="/publier" class="nav-link nav-publish ">↑ Publier</a></li>
+  </ul>
+</nav>
+
+<div class="container">
+  
+    
+  
+
+  
+<div class="team-hero" style="--team-color: #6b7280; border-left: 6px solid #6b7280">
+  <div class="team-hero-left">
+    <div class="team-abbr-big" style="background: #6b7280">SUB</div>
+    <div>
+      <h1 class="team-hero-name">Subs</h1>
+      <div class="team-record-big">0V &nbsp;–&nbsp; 0D</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:0.75rem">
+    <a href="/team/3/export.csv" class="btn btn-secondary">Export CSV</a>
+    <a href="/team/3/player/add" class="btn btn-primary">+ Ajouter un joueur</a>
+  </div>
+</div>
+
+<!-- Team Totals -->
+<div class="section-title">Statistiques collectives</div>
+<div class="stats-bar">
+  
+  
+  <div class="stat-box" data-tip="Moyenne au bâton (Hits ÷ AB)">
+    <span class="stat-box-val">.000</span>
+    <span class="stat-box-label">MOY</span>
+  </div>
+  
+  <div class="stat-box" data-tip="Coups de circuit">
+    <span class="stat-box-val">0</span>
+    <span class="stat-box-label">CC</span>
+  </div>
+  
+  <div class="stat-box" data-tip="Tours complets (points)">
+    <span class="stat-box-val">0</span>
+    <span class="stat-box-label">TC</span>
+  </div>
+  
+  <div class="stat-box" data-tip="Coups sûrs">
+    <span class="stat-box-val">0</span>
+    <span class="stat-box-label">H</span>
+  </div>
+  
+  <div class="stat-box" data-tip="Simples">
+    <span class="stat-box-val">0</span>
+    <span class="stat-box-label">1B</span>
+  </div>
+  
+  <div class="stat-box" data-tip="Doubles">
+    <span class="stat-box-val">0</span>
+    <span class="stat-box-label">2B</span>
+  </div>
+  
+  <div class="stat-box" data-tip="Passages au bâton">
+    <span class="stat-box-val">0</span>
+    <span class="stat-box-label">AB</span>
+  </div>
+  
+  <div class="stat-box" data-tip="Puissance au bâton (Slugging)">
+    <span class="stat-box-val">.000</span>
+    <span class="stat-box-label">SLG</span>
+  </div>
+  
+</div>
+
+<!-- Graphique moyennes par joueur -->
+
+
+<!-- Roster table -->
+<div class="section-title">Effectif</div>
+
+<div class="empty-state">
+  <p>Aucun joueur dans cette équipe.</p>
+  <a href="/team/3/player/add" class="btn btn-primary">Ajouter le premier joueur</a>
+</div>
+
+
+<!-- Match history -->
+<div class="section-title">Historique des matchs</div>
+
+<p class="empty-msg">Aucun match enregistré.</p>
+
+
+
+</div>
+
+<footer class="footer">
+  <p>⚾ Norballe &mdash; Ligue de Balle Molle &bull; Toutes les données sont stockées localement</p>
+</footer>
+
+<script src="static/js/app.js"></script>
+
+
+
+</body>
+</html>

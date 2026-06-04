@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+{% block title %}Nouveau match{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <a href="{{ url_for('matches') }}" class="back-link">← Matchs</a>
+  <h1>Nouveau match</h1>
+</div>
+
+<form method="POST" id="scorebook-form" class="scorebook-form">
+  <input type="hidden" name="home_team_id" value="{{ home_team.id }}"/>
+  <input type="hidden" name="away_team_id" value="{{ away_team.id }}"/>
+  <input type="hidden" name="innings" value="7"/>
+
+  <!-- Info du match -->
+  <div class="form-card">
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Date du match *</label>
+        <input type="date" name="date" class="form-input" required value="{{ today }}"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Équipe locale</label>
+        <select class="form-select" onchange="location='?home='+this.value+'&away={{ away_team.id }}'">
+          {% for t in all_teams %}
+          <option value="{{ t.id }}" {% if t.id == home_team.id %}selected{% endif %}>{{ t.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Équipe visiteur</label>
+        <select class="form-select" onchange="location='?home={{ home_team.id }}&away='+this.value">
+          {% for t in all_teams %}
+          <option value="{{ t.id }}" {% if t.id == away_team.id %}selected{% endif %}>{{ t.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notes</label>
+      <textarea name="notes" class="form-input" rows="1" placeholder="Météo, terrain..."></textarea>
+    </div>
+  </div>
+
+  <!-- Données joueurs (sérialisées par JS) -->
+  <input type="hidden" name="at_bats_json" id="at-bats-json" value="{}"/>
+  <input type="hidden" name="home_score"   id="score-field-home" value="0"/>
+  <input type="hidden" name="away_score"   id="score-field-away" value="0"/>
+
+  <!-- Section par équipe -->
+  {% for side, team, own_players, opp_players in [
+      ('home', home_team, home_players, away_players),
+      ('away', away_team, away_players, home_players)
+  ] %}
+  <div class="scorebook-card" style="border-top:3px solid {{ team.color }}">
+
+    <!-- En-tête + score auto -->
+    <div class="scorebook-header" style="justify-content:space-between;flex-wrap:wrap;gap:0.75rem">
+      <h3 style="color:{{ team.color }}; margin:0">
+        {{ team.name }}
+        <span class="side-tag">{{ '🏠 Locale' if side=='home' else '✈ Visiteur' }}</span>
+      </h3>
+      <div class="team-score-badge">
+        <span class="score-badge-label">Score</span>
+        <span class="score-badge-val" id="score-display-{{ side }}">0</span>
+      </div>
+    </div>
+
+    <!-- Drag & drop : pool + zone alignement -->
+    <div class="player-picker-layout">
+
+      <!-- Colonne gauche : joueurs disponibles -->
+      <div class="player-pool-col">
+        <div class="pool-section-label">Disponibles</div>
+        <div class="player-pool" id="pool-{{ side }}">
+          {% for p in own_players %}
+          <div class="player-chip"
+               draggable="true"
+               data-player-id="{{ p.id }}"
+               data-player-name="{{ p.name }}"
+               data-player-num="{{ p.number or '' }}"
+               data-is-sub="false"
+               ondragstart="startDrag(event)">
+            {% if p.number %}<span class="chip-num">#{{ p.number }}</span>{% endif %}
+            {{ p.name }}
+          </div>
+          {% endfor %}
+        </div>
+
+        {% set subs_list = opp_players + sub_players %}
+        {% if subs_list %}
+        <button type="button" class="pool-subs-toggle" id="subs-toggle-{{ side }}"
+                onclick="toggleSubs('{{ side }}')">
+          ↓ Subs / autres équipes ({{ subs_list|length }})
+        </button>
+        <div class="player-pool subs-pool" id="subs-pool-{{ side }}" style="display:none">
+          {% for p in subs_list %}
+          <div class="player-chip player-chip-sub"
+               draggable="true"
+               data-player-id="{{ p.id }}"
+               data-player-name="{{ p.name }}"
+               data-player-num="{{ p.number or '' }}"
+               data-is-sub="true"
+               ondragstart="startDrag(event)">
+            {% if p.number %}<span class="chip-num">#{{ p.number }}</span>{% endif %}
+            {{ p.name }}
+            <span class="chip-sub-tag">SUB</span>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Flèche visuelle -->
+      <div class="picker-arrow-col">→</div>
+
+      <!-- Colonne droite : zone d'alignement (drop target) -->
+      <div class="lineup-col">
+        <div class="pool-section-label">Alignement</div>
+        <div class="lineup-drop-zone" id="lineup-{{ side }}"
+             ondragover="allowDrop(event)"
+             ondragleave="leaveDrop(event)"
+             ondrop="dropPlayer(event, '{{ side }}')">
+          <div class="lineup-empty-hint" id="hint-{{ side }}">
+            ← Glissez les joueurs ici
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scorebook dynamique -->
+    <div id="scorebook-empty-{{ side }}" class="scorebook-no-players">
+      Aucun joueur — glissez des joueurs dans l'alignement ci-dessus pour commencer
+    </div>
+    <div class="table-responsive" id="scorebook-table-wrap-{{ side }}" style="display:none">
+      <table class="scorebook-table">
+        <thead>
+          <tr>
+            <th class="player-col">Joueur</th>
+            <th class="ab-col">1</th><th class="ab-col">2</th><th class="ab-col">3</th>
+            <th class="ab-col">4</th><th class="ab-col">5</th><th class="ab-col">6</th>
+            <th class="ab-col">7</th><th class="ab-col">8</th>
+            <th class="computed-col">AB</th>
+            <th class="computed-col tc-col" title="Tours complets (points)">TC</th>
+            <th class="computed-col" title="Coups de circuit">CC</th>
+            <th class="computed-col">H</th>
+            <th class="computed-col avg-col">MOY</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-{{ side }}"></tbody>
+      </table>
+    </div>
+
+  </div>
+  {% endfor %}
+
+  <div class="form-actions sticky-actions">
+    <a href="{{ url_for('matches') }}" class="btn btn-secondary">Annuler</a>
+    <button type="submit" class="btn btn-primary btn-lg">Sauvegarder le match</button>
+  </div>
+</form>
+
+<!-- Picker popup -->
+<div class="ab-picker-popup" id="ab-picker" style="display:none" role="dialog">
+  <div class="pick-section-label">Coups sûrs &amp; événements</div>
+  <div class="pick-grid" style="grid-template-columns:repeat(2,1fr)">
+    <button class="pick-btn pick-1b"  onclick="pickResult('1B')">1B</button>
+    <button class="pick-btn pick-2b"  onclick="pickResult('2B')">2B</button>
+    <button class="pick-btn pick-3b"  onclick="pickResult('3B')">3B</button>
+    <button class="pick-btn pick-hr"  onclick="pickResult('HR')">CC ★</button>
+    <button class="pick-btn pick-tc"  onclick="pickResult('TC')">TC ⬟</button>
+  </div>
+  <div class="pick-section-label" style="margin-top:0.5rem">Retraits aux bases</div>
+  <div class="pick-grid pick-outs-grid">
+    <button class="pick-btn pick-r1" onclick="pickResult('R1')">R1<span class="pick-base-tag">1ère</span></button>
+    <button class="pick-btn pick-r2" onclick="pickResult('R2')">R2<span class="pick-base-tag">2ème</span></button>
+    <button class="pick-btn pick-r3" onclick="pickResult('R3')">R3<span class="pick-base-tag">3ème</span></button>
+    <button class="pick-btn pick-rm" onclick="pickResult('RM')">RM<span class="pick-base-tag">marbre</span></button>
+  </div>
+  <div style="margin-top:0.4rem">
+    <button class="pick-btn pick-clear" onclick="pickResult('')" style="width:100%">Effacer</button>
+  </div>
+  <div class="pick-hint">
+    1 2 3 H · T=TC<br>
+    Q=R1 · W=R2 · E=R3 · R=RM · Échap=fermer
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Données des équipes disponibles pour les JS
+const SIDES = {
+  home: { id: {{ home_team.id }}, color: '{{ home_team.color }}' },
+  away: { id: {{ away_team.id }}, color: '{{ away_team.color }}' }
+};
+</script>
+{% endblock %}

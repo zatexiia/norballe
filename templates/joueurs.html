@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+{% block title %}Joueurs{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+  <h1>Joueurs</h1>
+  <button class="btn btn-primary" onclick="toggleAddForm()">+ Ajouter un joueur</button>
+</div>
+
+<!-- Formulaire d'ajout rapide -->
+<div class="form-card" id="add-form" style="display:none;margin-bottom:1.5rem">
+  <h3 style="margin-bottom:1rem">Nouveau joueur</h3>
+  <form method="POST" action="{{ url_for('joueur_add') }}" style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:flex-end">
+    <div class="form-group" style="flex:1;min-width:160px;margin:0">
+      <label class="form-label">Nom *</label>
+      <input type="text" name="name" class="form-input" placeholder="Prénom Nom" required autofocus/>
+    </div>
+    <div class="form-group" style="flex:1;min-width:160px;margin:0">
+      <label class="form-label">Équipe *</label>
+      <select name="team_id" class="form-select" required id="add-team-select">
+        {% for t in teams %}
+        <option value="{{ t.id }}">{{ t.name }}</option>
+        {% endfor %}
+        {% if sub_team %}
+        <option value="{{ sub_team.id }}">{{ sub_team.name }}</option>
+        {% endif %}
+      </select>
+    </div>
+    <div style="display:flex;gap:0.5rem;padding-bottom:2px">
+      <button type="submit" class="btn btn-primary">Ajouter</button>
+      <button type="button" class="btn btn-secondary" onclick="toggleAddForm()">Annuler</button>
+    </div>
+  </form>
+</div>
+
+<!-- Filtre par équipe -->
+<div class="team-filter-tabs" id="team-tabs">
+  <button class="team-tab active" onclick="filterTeam(null, this)">Tous ({{ players|length }})</button>
+  {% for t in teams %}
+  <button class="team-tab" onclick="filterTeam({{ t.id }}, this)">
+    {{ t.abbr }} — {{ t.name }}
+    <span class="tab-count">{{ players | selectattr('team_id', 'equalto', t.id) | list | length }}</span>
+  </button>
+  {% endfor %}
+  {% if sub_team %}
+  <button class="team-tab team-tab-sub" onclick="filterTeam({{ sub_team.id }}, this)">
+    Subs
+    <span class="tab-count">{{ players | selectattr('team_id', 'equalto', sub_team.id) | list | length }}</span>
+  </button>
+  {% endif %}
+</div>
+
+<!-- Listes par équipe -->
+{% for t in teams %}
+{% set team_players = players | selectattr('team_id', 'equalto', t.id) | list %}
+<div class="team-players-section" data-team-id="{{ t.id }}" style="border-top:3px solid {{ t.color }}">
+  <div class="section-team-header">
+    <div class="section-team-badge" style="background:{{ t.color }}20;border-color:{{ t.color }}40">
+      <span style="color:{{ t.color }};font-weight:900;font-size:0.85rem">{{ t.abbr }}</span>
+    </div>
+    <h3 style="color:{{ t.color }}">{{ t.name }}</h3>
+    <span class="player-count-tag">{{ team_players|length }} joueur{{ 's' if team_players|length > 1 else '' }}</span>
+  </div>
+
+  {% if team_players %}
+  <div class="players-grid">
+    {% for p in team_players %}
+    <div class="player-card-compact {% if not p.active %}player-inactive{% endif %}">
+      <!-- Avatar initiales -->
+      <div class="player-avatar-sm" style="background:{{ t.color }}25;border-color:{{ t.color }}50;color:{{ t.color }}">
+        {{ p.name[0].upper() }}
+      </div>
+
+      <!-- Infos principales -->
+      <div class="player-card-info">
+        <div class="player-card-name">
+          {{ p.name }}
+          {% if not p.active %}<span class="inactive-tag">inactif</span>{% endif %}
+        </div>
+        {% if p.number %}
+        <div class="player-card-number">#{{ p.number }}</div>
+        {% endif %}
+      </div>
+
+      <!-- Stats carrière rapides -->
+      <div class="player-card-stats">
+        {% set ab = p.get('ab', 0) or 0 %}
+        {% set hits = p.get('hits', 0) or 0 %}
+        {% set hr = p.get('hr', 0) or 0 %}
+        {% set runs = p.get('runs', 0) or 0 %}
+        {% if ab > 0 %}
+        <span class="mini-stat"><span class="mini-stat-val">{{ p.avg or '.000' }}</span><span class="mini-stat-lbl">MOY</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">{{ ab }}</span><span class="mini-stat-lbl">AB</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">{{ hits }}</span><span class="mini-stat-lbl">H</span></span>
+        {% if hr > 0 %}<span class="mini-stat"><span class="mini-stat-val" style="color:var(--red)">{{ hr }}</span><span class="mini-stat-lbl">CC</span></span>{% endif %}
+        {% if runs > 0 %}<span class="mini-stat"><span class="mini-stat-val" style="color:#ffd700">{{ runs }}</span><span class="mini-stat-lbl">TC</span></span>{% endif %}
+        {% else %}
+        <span class="mini-stat-none">Aucun match</span>
+        {% endif %}
+      </div>
+
+      <!-- Actions -->
+      <div class="player-card-actions">
+        <a href="{{ url_for('player', player_id=p.id) }}" class="btn btn-secondary btn-sm">Voir</a>
+        <a href="{{ url_for('player_edit', player_id=p.id) }}" class="btn btn-secondary btn-sm">Éditer</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty-msg" style="padding:1rem 1.25rem">Aucun joueur dans cette équipe.
+    <button class="btn btn-secondary btn-sm" onclick="toggleAddForm({{ t.id }})">+ Ajouter</button>
+  </p>
+  {% endif %}
+</div>
+{% endfor %}
+
+<!-- Section Subs -->
+{% if sub_team %}
+{% set sub_players = players | selectattr('team_id', 'equalto', sub_team.id) | list %}
+<div class="team-players-section team-players-subs" data-team-id="{{ sub_team.id }}"
+     style="border-top:3px dashed #6b7280">
+  <div class="section-team-header">
+    <div class="section-team-badge" style="background:#6b728020;border-color:#6b728040">
+      <span style="color:#9ca3af;font-weight:900;font-size:0.85rem">SUB</span>
+    </div>
+    <h3 style="color:#9ca3af;margin:0">Subs</h3>
+    <span class="player-count-tag">{{ sub_players|length }} joueur{{ 's' if sub_players|length > 1 else '' }}</span>
+    <button class="btn btn-secondary btn-sm" onclick="toggleAddForm({{ sub_team.id }})" style="margin-left:auto">
+      + Ajouter un sub
+    </button>
+  </div>
+
+  {% if sub_players %}
+  <div class="players-grid">
+    {% for p in sub_players %}
+    <div class="player-card-compact {% if not p.active %}player-inactive{% endif %}">
+      <div class="player-avatar-sm" style="background:#6b728020;border-color:#6b728050;color:#9ca3af">
+        {{ p.name[0].upper() }}
+      </div>
+      <div class="player-card-info">
+        <div class="player-card-name">
+          {{ p.name }}
+          <span style="font-size:0.65rem;color:#9ca3af;background:#6b728020;border-radius:4px;padding:0.1rem 0.4rem;margin-left:4px">SUB</span>
+          {% if not p.active %}<span class="inactive-tag">inactif</span>{% endif %}
+        </div>
+        {% if p.number %}<div class="player-card-number">#{{ p.number }}</div>{% endif %}
+      </div>
+      <div class="player-card-stats">
+        {% set ab = p.get('ab', 0) or 0 %}
+        {% set hits = p.get('hits', 0) or 0 %}
+        {% if ab > 0 %}
+        <span class="mini-stat"><span class="mini-stat-val">{{ p.avg or '.000' }}</span><span class="mini-stat-lbl">MOY</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">{{ ab }}</span><span class="mini-stat-lbl">AB</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">{{ hits }}</span><span class="mini-stat-lbl">H</span></span>
+        {% else %}
+        <span class="mini-stat-none">Aucun match</span>
+        {% endif %}
+      </div>
+      <div class="player-card-actions">
+        <a href="{{ url_for('player', player_id=p.id) }}" class="btn btn-secondary btn-sm">Voir</b>
+        <a href="{{ url_for('player_edit', player_id=p.id) }}" class="btn btn-secondary btn-sm">Éditer</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty-msg" style="padding:1rem 1.25rem;color:var(--text-dim)">
+    Aucun sub enregistré.
+    <button class="btn btn-secondary btn-sm" onclick="toggleAddForm({{ sub_team.id }})">+ Ajouter</button>
+  </p>
+  {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleAddForm(teamId) {
+  const f = document.getElementById('add-form');
+  const isHidden = f.style.display === 'none';
+  f.style.display = isHidden ? '' : 'none';
+  if (isHidden) {
+    if (teamId) {
+      const sel = document.getElementById('add-team-select');
+      if (sel) sel.value = teamId;
+    }
+    f.querySelector('input[name="name"]').focus();
+    f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function filterTeam(teamId, btn) {
+  document.querySelectorAll('.team-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.team-players-section').forEach(s => {
+    s.style.display = (teamId === null || parseInt(s.dataset.teamId) === teamId) ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}

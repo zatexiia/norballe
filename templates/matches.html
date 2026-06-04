@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Matchs{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+  <h1 class="page-title">Tous les matchs</h1>
+  <a href="{{ url_for('match_add') }}" class="btn btn-primary">+ Nouveau match</a>
+</div>
+
+{% if matches %}
+<div class="matches-list matches-list-full">
+  {% for m in matches %}
+  <div class="match-row-full">
+    <a href="{{ url_for('match_detail', match_id=m.id) }}" class="match-row-link">
+      <span class="match-date">{{ m.date|format_date }}</span>
+      <div class="match-teams">
+        <span class="match-team" style="color: {{ m.home_color }}">{{ m.home_name }}</span>
+        <span class="match-score">{{ m.home_score }} – {{ m.away_score }}</span>
+        <span class="match-team" style="color: {{ m.away_color }}">{{ m.away_name }}</span>
+      </div>
+      {% if m.notes %}<span class="match-notes">{{ m.notes }}</span>{% endif %}
+    </a>
+    <div class="match-row-actions">
+      <a href="{{ url_for('match_edit', match_id=m.id) }}" class="btn btn-sm btn-secondary">Modifier</a>
+      <form method="POST" action="{{ url_for('match_delete', match_id=m.id) }}"
+            onsubmit="return confirm('Supprimer ce match et toutes ses statistiques ?')">
+        <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <p>Aucun match enregistré.</p>
+  <a href="{{ url_for('match_add') }}" class="btn btn-primary">Ajouter le premier match</a>
+</div>
+{% endif %}
+{% endblock %}

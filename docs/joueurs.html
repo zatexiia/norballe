@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Joueurs — Ligue de Balle Molle</title>
+  <link rel="stylesheet" href="static/css/style.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>.local-only{display:none!important}.static-banner{display:block!important}</style><div class="static-banner" style="display:none">Site public — lecture seule</div></head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-brand">
+    <a href="index.html" class="brand-link">
+      <span class="brand-icon">⚾</span>
+      <span class="brand-name">NORBALLE</span>
+    </a>
+  </div>
+  <ul class="navbar-menu">
+    <li><a href="index.html" class="nav-link ">Tableau de bord</a></li>
+    <li><a href="leaderboard.html" class="nav-link ">Classement</a></li>
+    <li><a href="head-to-head.html" class="nav-link ">Face-à-face</a></li>
+    <li><a href="joueurs.html" class="nav-link active">Joueurs</a></li>
+    <li><a href="matches.html" class="nav-link ">Matchs</a></li>
+    <li class="local-only"><a href="/match/add" class="nav-link nav-cta">+ Nouveau match</a></li>
+    <li class="local-only"><a href="/settings" class="nav-link ">⚙</a></li>
+    <li class="local-only"><a href="/publier" class="nav-link nav-publish ">↑ Publier</a></li>
+  </ul>
+</nav>
+
+<div class="container">
+  
+    
+  
+
+  
+<div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+  <h1>Joueurs</h1>
+  <button class="btn btn-primary" onclick="toggleAddForm()">+ Ajouter un joueur</button>
+</div>
+
+<!-- Formulaire d'ajout rapide -->
+<div class="form-card" id="add-form" style="display:none;margin-bottom:1.5rem">
+  <h3 style="margin-bottom:1rem">Nouveau joueur</h3>
+  <form method="POST" action="/joueurs/add" style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:flex-end">
+    <div class="form-group" style="flex:1;min-width:160px;margin:0">
+      <label class="form-label">Nom *</label>
+      <input type="text" name="name" class="form-input" placeholder="Prénom Nom" required autofocus/>
+    </div>
+    <div class="form-group" style="flex:1;min-width:160px;margin:0">
+      <label class="form-label">Équipe *</label>
+      <select name="team_id" class="form-select" required id="add-team-select">
+        
+        <option value="1">Mythes et Légendes</option>
+        
+        <option value="2">Mittes Jaegers</option>
+        
+        
+        <option value="3">Subs</option>
+        
+      </select>
+    </div>
+    <div style="display:flex;gap:0.5rem;padding-bottom:2px">
+      <button type="submit" class="btn btn-primary">Ajouter</button>
+      <button type="button" class="btn btn-secondary" onclick="toggleAddForm()">Annuler</button>
+    </div>
+  </form>
+</div>
+
+<!-- Filtre par équipe -->
+<div class="team-filter-tabs" id="team-tabs">
+  <button class="team-tab active" onclick="filterTeam(null, this)">Tous (27)</button>
+  
+  <button class="team-tab" onclick="filterTeam(1, this)">
+    ML — Mythes et Légendes
+    <span class="tab-count">14</span>
+  </button>
+  
+  <button class="team-tab" onclick="filterTeam(2, this)">
+    MJ — Mittes Jaegers
+    <span class="tab-count">13</span>
+  </button>
+  
+  
+  <button class="team-tab team-tab-sub" onclick="filterTeam(3, this)">
+    Subs
+    <span class="tab-count">0</span>
+  </button>
+  
+</div>
+
+<!-- Listes par équipe -->
+
+
+<div class="team-players-section" data-team-id="1" style="border-top:3px solid #8b5cf6">
+  <div class="section-team-header">
+    <div class="section-team-badge" style="background:#8b5cf620;border-color:#8b5cf640">
+      <span style="color:#8b5cf6;font-weight:900;font-size:0.85rem">ML</span>
+    </div>
+    <h3 style="color:#8b5cf6">Mythes et Légendes</h3>
+    <span class="player-count-tag">14 joueurs</span>
+  </div>
+
+  
+  <div class="players-grid">
+    
+    <div class="player-card-compact ">
+      <!-- Avatar initiales -->
+      <div class="player-avatar-sm" style="background:#8b5cf625;border-color:#8b5cf650;color:#8b5cf6">
+        A
+      </div>
+
+      <!-- Infos principales -->
+      <div class="player-card-info">
+        <div class="player-card-name">
+          Antoine
+          
+        </div>
+        
+      </div>
+
+      <!-- Stats carrière rapides -->
+      <div class="player-card-stats">
+        
+        
+        
+        
+        
+        <span class="mini-stat"><span class="mini-stat-val">0.667</span><span class="mini-stat-lbl">MOY</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">6</span><span class="mini-stat-lbl">AB</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">4</span><span class="mini-stat-lbl">H</span></span>
+        
+        <span class="mini-stat"><span class="mini-stat-val" style="color:#ffd700">2</span><span class="mini-stat-lbl">TC</span></span>
+        
+      </div>
+
+      <!-- Actions -->
+      <div class="player-card-actions">
+        <a href="player-21.html" class="btn btn-secondary btn-sm">Voir</a>
+        <a href="/player/21/edit" class="btn btn-secondary btn-sm">Éditer</a>
+      </div>
+    </div>
+    
+    <div class="player-card-compact ">
+      <!-- Avatar initiales -->
+      <div class="player-avatar-sm" style="background:#8b5cf625;border-color:#8b5cf650;color:#8b5cf6">
+        A
+      </div>
+
+      <!-- Infos principales -->
+      <div class="player-card-info">
+        <div class="player-card-name">
+          Avrile
+          
+        </div>
+        
+      </div>
+
+      <!-- Stats carrière rapides -->
+      <div class="player-card-stats">
+        
+        
+        
+        
+        
+        <span class="mini-stat"><span class="mini-stat-val">1.000</span><span class="mini-stat-lbl">MOY</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">1</span><span class="mini-stat-lbl">AB</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">1</span><span class="mini-stat-lbl">H</span></span>
+        
+        
+        
+      </div>
+
+      <!-- Actions -->
+      <div class="player-card-actions">
+        <a href="player-44.html" class="btn btn-secondary btn-sm">Voir</a>
+        <a href="/player/44/edit" class="btn btn-secondary btn-sm">Éditer</a>
+      </div>
+    </div>
+    
+    <div class="player-card-compact ">
+      <!-- Avatar initiales -->
+      <div class="player-avatar-sm" style="background:#8b5cf625;border-color:#8b5cf650;color:#8b5cf6">
+        C
+      </div>
+
+      <!-- Infos principales -->
+      <div class="player-card-info">
+        <div class="player-card-name">
+          Charly
+          
+        </div>
+        
+      </div>
+
+      <!-- Stats carrière rapides -->
+      <div class="player-card-stats">
+        
+        
+        
+        
+        
+        <span class="mini-stat"><span class="mini-stat-val">0.600</span><span class="mini-stat-lbl">MOY</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">5</span><span class="mini-stat-lbl">AB</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">3</span><span class="mini-stat-lbl">H</span></span>
+        
+        <span class="mini-stat"><span class="mini-stat-val" style="color:#ffd700">1</span><span class="mini-stat-lbl">TC</span></span>
+        
+      </div>
+
+      <!-- Actions -->
+      <div class="player-card-actions">
+        <a href="player-25.html" class="btn btn-secondary btn-sm">Voir</a>
+        <a href="/player/25/edit" class="btn btn-secondary btn-sm">Éditer</a>
+      </div>
+    </div>
+    
+    <div class="player-card-compact ">
+      <!-- Avatar initiales -->
+      <div class="player-avatar-sm" style="background:#8b5cf625;border-color:#8b5cf650;color:#8b5cf6">
+        G
+      </div>
+
+      <!-- Infos principales -->
+      <div class="player-card-info">
+        <div class="player-card-name">
+          Gina
+          
+        </div>
+        
+      </div>
+
+      <!-- Stats carrière rapides -->
+      <div class="player-card-stats">
+        
+        
+        
+        
+        
+        <span class="mini-stat"><span class="mini-stat-val">1.000</span><span class="mini-stat-lbl">MOY</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">2</span><span class="mini-stat-lbl">AB</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">2</span><span class="mini-stat-lbl">H</span></span>
+        
+        <span class="mini-stat"><span class="mini-stat-val" style="color:#ffd700">1</span><span class="mini-stat-lbl">TC</span></span>
+        
+      </div>
+
+      <!-- Actions -->
+      <div class="player-card-actions">
+        <a href="player-45.html" class="btn btn-secondary btn-sm">Voir</a>
+        <a href="/player/45/edit" class="btn btn-secondary btn-sm">Éditer</a>
+      </div>
+    </div>
+    
+    <div class="player-card-compact ">
+      <!-- Avatar initiales -->
+      <div class="player-avatar-sm" style="background:#8b5cf625;border-color:#8b5cf650;color:#8b5cf6">
+        J
+      </div>
+
+      <!-- Infos principales -->
+      <div class="player-card-info">
+        <div class="player-card-name">
+          Joey
+          
+        </div>
+        
+      </div>
+
+      <!-- Stats carrière rapides -->
+      <div class="player-card-stats">
+        
+        
+        
+        
+        
+        <span class="mini-stat"><span class="mini-stat-val">0.667</span><span class="mini-stat-lbl">MOY</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">3</span><span class="mini-stat-lbl">AB</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">2</span><span class="mini-stat-lbl">H</span></span>
+        
+        <span class="mini-stat"><span class="mini-stat-val" style="color:#ffd700">2</span><span class="mini-stat-lbl">TC</span></span>
+        
+      </div>
+
+      <!-- Actions -->
+      <div class="player-card-actions">
+        <a href="player-22.html" class="btn btn-secondary btn-sm">Voir</a>
+        <a href="/player/22/edit" class="btn btn-secondary btn-sm">Éditer</a>
+      </div>
+    </div>
+    
+    <div class="player-card-compact ">
+      <!-- Avatar initiales -->
+      <div class="player-avatar-sm" style="background:#8b5cf625;border-color:#8b5cf650;color:#8b5cf6">
+        K
+      </div>
+
+      <!-- Infos principales -->
+      <div class="player-card-info">
+        <div class="player-card-name">
+          Killian
+          
+        </div>
+        
+      </div>
+
+      <!-- Stats carrière rapides -->
+      <div class="player-card-stats">
+        
+        
+        
+        
+        
+        <span class="mini-stat"><span class="mini-stat-val">0.667</span><span class="mini-stat-lbl">MOY</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">6</span><span class="mini-stat-lbl">AB</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">4</span><span class="mini-stat-lbl">H</span></span>
+        
+        
+        
+      </div>
+
+      <!-- Actions -->
+      <div class="player-card-actions">
+        <a href="player-26.html" class="btn btn-secondary btn-sm">Voir</a>
+        <a href="/player/26/edit" class="btn btn-secondary btn-sm">Éditer</a>
+      </div>
+    </div>
+    
+    <div class="player-card-compact ">
+      <!-- Avatar initiales -->
+      <div class="player-avatar-sm" style="background:#8b5cf625;border-color:#8b5cf650;color:#8b5cf6">
+        M
+      </div>
+
+      <!-- Infos principales -->
+      <div class="player-card-info">
+        <div class="player-card-name">
+          Marianne
+          
+        </div>
+        
+      </div>
+
+      <!-- Stats carrière rapides -->
+      <div class="player-card-stats">
+        
+        
+        
+        
+        
+        <span class="mini-stat"><span class="mini-stat-val">0.667</span><span class="mini-stat-lbl">MOY</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">6</span><span class="mini-stat-lbl">AB</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">4</span><span class="mini-stat-lbl">H</span></span>
+        
+        <span class="mini-stat"><span class="mini-stat-val" style="color:#ffd700">1</span><span class="mini-stat-lbl">TC</span></span>
+        
+      </div>
+
+      <!-- Actions -->
+      <div class="player-card-actions">
+        <a href="player-23.html" class="btn btn-secondary btn-sm">Voir</a>
+        <a href="/player/23/edit" class="btn btn-secondary btn-sm">Éditer</a>
+      </div>
+    </div>
+    
+    <div class="player-card-compact ">
+      <!-- Avatar initiales -->
+      <div class="player-avatar-sm" style="background:#8b5cf625;border-color:#8b5cf650;color:#8b5cf6">
+        M
+      </div>
+
+      <!-- Infos principales -->
+      <div class="player-card-info">
+        <div class="player-card-name">
+          Max
+          
+        </div>
+        
+      </div>
+
+      <!-- Stats carrière rapides -->
+      <div class="player-card-stats">
+        
+        
+        
+        
+        
+        <span class="mini-stat"><span class="mini-stat-val">0.800</span><span class="mini-stat-lbl">MOY</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">5</span><span class="mini-stat-lbl">AB</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">4</span><span class="mini-stat-lbl">H</span></span>
+        
+        <span class="mini-stat"><span class="mini-stat-val" style="color:#ffd700">1</span><span class="mini-stat-lbl">TC</span></span>
+        
+      </div>
+
+      <!-- Actions -->
+      <div class="player-card-actions">
+        <a href="player-28.html" class="btn btn-secondary btn-sm">Voir</a>
+        <a href="/player/28/edit" class="btn btn-secondary btn-sm">Éditer</a>
+      </div>
+    </div>
+    
+    <div class="player-card-compact ">
+      <!-- Avatar initiales -->
+      <div class="player-avatar-sm" style="background:#8b5cf625;border-color:#8b5cf650;color:#8b5cf6">
+        M
+      </div>
+
+      <!-- Infos principales -->
+      <div class="player-card-info">
+        <div class="player-card-name">
+          Melanie
+          
+        </div>
+        
+      </div>
+
+      <!-- Stats carrière rapides -->
+      <div class="player-card-stats">
+        
+        
+        
+        
+        
+        <span class="mini-stat"><span class="mini-stat-val">0.500</span><span class="mini-stat-lbl">MOY</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">4</span><span class="mini-stat-lbl">AB</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">2</span><span class="mini-stat-lbl">H</span></span>
+        
+        
+        
+      </div>
+
+      <!-- Actions -->
+      <div class="player-card-actions">
+        <a href="player-20.html" class="btn btn-secondary btn-sm">Voir</a>
+        <a href="/player/20/edit" class="btn btn-secondary btn-sm">Éditer</a>
+      </div>
+    </div>
+    
+    <div class="player-card-compact ">
+      <!-- Avatar initiales -->
+      <div class="player-avatar-sm" style="background:#8b5cf625;border-color:#8b5cf650;color:#8b5cf6">
+        M
+      </div>
+
+      <!-- Infos principales -->
+      <div class="player-card-info">
+        <div class="player-card-name">
+          Mike
+          
+        </div>
+        
+      </div>
+
+      <!-- Stats carrière rapides -->
+      <div class="player-card-stats">
+        
+        
+        
+        
+        
+        <span class="mini-stat"><span class="mini-stat-val">0.600</span><span class="mini-stat-lbl">MOY</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">5</span><span class="mini-stat-lbl">AB</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">3</span><span class="mini-stat-lbl">H</span></span>
+        
+        <span class="mini-stat"><span class="mini-stat-val" style="color:#ffd700">1</span><span class="mini-stat-lbl">TC</span></span>
+        
+      </div>
+
+      <!-- Actions -->
+      <div class="player-card-actions">
+        <a href="player-29.html" class="btn btn-secondary btn-sm">Voir</a>
+        <a href="/player/29/edit" class="btn btn-secondary btn-sm">Éditer</a>
+      </div>
+    </div>
+    
+    <div class="player-card-compact ">
+      <!-- Avatar initiales -->
+      <div class="player-avatar-sm" style="background:#8b5cf625;border-color:#8b5cf650;color:#8b5cf6">
+        N
+      </div>
+
+      <!-- Infos principales -->
+      <div class="player-card-info">
+        <div class="player-card-name">
+          Niccolo
+          
+        </div>
+        
+      </div>
+
+      <!-- Stats carrière rapides -->
+      <div class="player-card-stats">
+        
+        
+        
+        
+        
+        <span class="mini-stat"><span class="mini-stat-val">1.000</span><span class="mini-stat-lbl">MOY</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">5</span><span class="mini-stat-lbl">AB</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">5</span><span class="mini-stat-lbl">H</span></span>
+        
+        <span class="mini-stat"><span class="mini-stat-val" style="color:#ffd700">1</span><span class="mini-stat-lbl">TC</span></span>
+        
+      </div>
+
+      <!-- Actions -->
+      <div class="player-card-actions">
+        <a href="player-24.html" class="btn btn-secondary btn-sm">Voir</a>
+        <a href="/player/24/edit" class="btn btn-secondary btn-sm">Éditer</a>
+      </div>
+    </div>
+    
+    <div class="player-card-compact ">
+      <!-- Avatar initiales -->
+      <div class="player-avatar-sm" style="background:#8b5cf625;border-color:#8b5cf650;color:#8b5cf6">
+        N
+      </div>
+
+      <!-- Infos principales -->
+      <div class="player-card-info">
+        <div class="player-card-name">
+          Nick
+          
+        </div>
+        
+      </div>
+
+      <!-- Stats carrière rapides -->
+      <div class="player-card-stats">
+        
+        
+        
+        
+        
+        <span class="mini-stat"><span class="mini-stat-val">1.000</span><span class="mini-stat-lbl">MOY</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">2</span><span class="mini-stat-lbl">AB</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">2</span><span class="mini-stat-lbl">H</span></span>
+        
+        <span class="mini-stat"><span class="mini-stat-val" style="color:#ffd700">1</span><span class="mini-stat-lbl">TC</span></span>
+        
+      </div>
+
+      <!-- Actions -->
+      <div class="player-card-actions">
+        <a href="player-46.html" class="btn btn-secondary btn-sm">Voir</a>
+        <a href="/player/46/edit" class="btn btn-secondary btn-sm">Éditer</a>
+      </div>
+    </div>
+    
+    <div class="player-card-compact ">
+      <!-- Avatar initiales -->
+      <div class="player-avatar-sm" style="background:#8b5cf625;border-color:#8b5cf650;color:#8b5cf6">
+        S
+      </div>
+
+      <!-- Infos principales -->
+      <div class="player-card-info">
+        <div class="player-card-name">
+          Sam
+          
+        </div>
+        
+      </div>
+
+      <!-- Stats carrière rapides -->
+      <div class="player-card-stats">
+        
+        
+        
+        
+        
+        <span class="mini-stat"><span class="mini-stat-val">0.800</span><span class="mini-stat-lbl">MOY</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">5</span><span class="mini-stat-lbl">AB</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">4</span><span class="mini-stat-lbl">H</span></span>
+        
+        <span class="mini-stat"><span class="mini-stat-val" style="color:#ffd700">2</span><span class="mini-stat-lbl">TC</span></span>
+        
+      </div>
+
+      <!-- Actions -->
+      <div class="player-card-actions">
+        <a href="player-27.html" class="btn btn-secondary btn-sm">Voir</a>
+        <a href="/player/27/edit" class="btn btn-secondary btn-sm">Éditer</a>
+      </div>
+    </div>
+    
+    <div class="player-card-compact ">
+      <!-- Avatar initiales -->
+      <div class="player-avatar-sm" style="background:#8b5cf625;border-color:#8b5cf650;color:#8b5cf6">
+        S
+      </div>
+
+      <!-- Infos principales -->
+      <div class="player-card-info">
+        <div class="player-card-name">
+          Steff
+          
+        </div>
+        
+      </div>
+
+      <!-- Stats carrière rapides -->
+      <div class="player-card-stats">
+        
+        
+        
+        
+        
+        <span class="mini-stat"><span class="mini-stat-val">0.667</span><span class="mini-stat-lbl">MOY</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">3</span><span class="mini-stat-lbl">AB</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">2</span><span class="mini-stat-lbl">H</span></span>
+        
+        <span class="mini-stat"><span class="mini-stat-val" style="color:#ffd700">2</span><span class="mini-stat-lbl">TC</span></span>
+        
+      </div>
+
+      <!-- Actions -->
+      <div class="player-card-actions">
+        <a href="player-43.html" class="btn btn-secondary btn-sm">Voir</a>
+        <a href="/player/43/edit" class="btn btn-secondary btn-sm">Éditer</a>
+      </div>
+    </div>
+    
+  </div>
+  
+</div>
+
+
+<div class="team-players-section" data-team-id="2" style="border-top:3px solid #ef4444">
+  <div class="section-team-header">
+    <div class="section-team-badge" style="background:#ef444420;border-color:#ef444440">
+      <span style="color:#ef4444;font-weight:900;font-size:0.85rem">MJ</span>
+    </div>
+    <h3 style="color:#ef4444">Mittes Jaegers</h3>
+    <span class="player-count-tag">13 joueurs</span>
+  </div>
+
+  
+  <div class="players-grid">
+    
+    <div class="player-card-compact ">
+      <!-- Avatar initiales -->
+      <div class="player-avatar-sm" style="background:#ef444425;border-color:#ef444450;color:#ef4444">
+        C
+      </div>
+
+      <!-- Infos principales -->
+      <div class="player-card-info">
+        <div class="player-card-name">
+          Celine
+          
+        </div>
+        
+      </div>
+
+      <!-- Stats carrière rapides -->
+      <div class="player-card-stats">
+        
+        
+        
+        
+        
+        <span class="mini-stat"><span class="mini-stat-val">1.000</span><span class="mini-stat-lbl">MOY</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">5</span><span class="mini-stat-lbl">AB</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">5</span><span class="mini-stat-lbl">H</span></span>
+        
+        <span class="mini-stat"><span class="mini-stat-val" style="color:#ffd700">1</span><span class="mini-stat-lbl">TC</span></span>
+        
+      </div>
+
+      <!-- Actions -->
+      <div class="player-card-actions">
+        <a href="player-34.html" class="btn btn-secondary btn-sm">Voir</a>
+        <a href="/player/34/edit" class="btn btn-secondary btn-sm">Éditer</a>
+      </div>
+    </div>
+    
+    <div class="player-card-compact ">
+      <!-- Avatar initiales -->
+      <div class="player-avatar-sm" style="background:#ef444425;border-color:#ef444450;color:#ef4444">
+        D
+      </div>
+
+      <!-- Infos principales -->
+      <div class="player-card-info">
+        <div class="player-card-name">
+          Damien
+          
+        </div>
+        
+      </div>
+
+      <!-- Stats carrière rapides -->
+      <div class="player-card-stats">
+        
+        
+        
+        
+        
+        <span class="mini-stat"><span class="mini-stat-val">0.833</span><span class="mini-stat-lbl">MOY</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">6</span><span class="mini-stat-lbl">AB</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">5</span><span class="mini-stat-lbl">H</span></span>
+        
+        <span class="mini-stat"><span class="mini-stat-val" style="color:#ffd700">3</span><span class="mini-stat-lbl">TC</span></span>
+        
+      </div>
+
+      <!-- Actions -->
+      <div class="player-card-actions">
+        <a href="player-36.html" class="btn btn-secondary btn-sm">Voir</a>
+        <a href="/player/36/edit" class="btn btn-secondary btn-sm">Éditer</a>
+      </div>
+    </div>
+    
+    <div class="player-card-compact ">
+      <!-- Avatar initiales -->
+      <div class="player-avatar-sm" style="background:#ef444425;border-color:#ef444450;color:#ef4444">
+        E
+      </div>
+
+      <!-- Infos principales -->
+      <div class="player-card-info">
+        <div class="player-card-name">
+          Emilie
+          
+        </div>
+        
+      </div>
+
+      <!-- Stats carrière rapides -->
+      <div class="player-card-stats">
+        
+        
+        
+        
+        
+        <span class="mini-stat"><span class="mini-stat-val">0.833</span><span class="mini-stat-lbl">MOY</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">6</span><span class="mini-stat-lbl">AB</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">5</span><span class="mini-stat-lbl">H</span></span>
+        
+        
+        
+      </div>
+
+      <!-- Actions -->
+      <div class="player-card-actions">
+        <a href="player-32.html" class="btn btn-secondary btn-sm">Voir</a>
+        <a href="/player/32/edit" class="btn btn-secondary btn-sm">Éditer</a>
+      </div>
+    </div>
+    
+    <div class="player-card-compact ">
+      <!-- Avatar initiales -->
+      <div class="player-avatar-sm" style="background:#ef444425;border-color:#ef444450;color:#ef4444">
+        F
+      </div>
+
+      <!-- Infos principales -->
+      <div class="player-card-info">
+        <div class="player-card-name">
+          Fred
+          
+        </div>
+        
+      </div>
+
+      <!-- Stats carrière rapides -->
+      <div class="player-card-stats">
+        
+        
+        
+        
+        
+        <span class="mini-stat"><span class="mini-stat-val">0.000</span><span class="mini-stat-lbl">MOY</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">5</span><span class="mini-stat-lbl">AB</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">0</span><span class="mini-stat-lbl">H</span></span>
+        
+        
+        
+      </div>
+
+      <!-- Actions -->
+      <div class="player-card-actions">
+        <a href="player-33.html" class="btn btn-secondary btn-sm">Voir</a>
+        <a href="/player/33/edit" class="btn btn-secondary btn-sm">Éditer</a>
+      </div>
+    </div>
+    
+    <div class="player-card-compact ">
+      <!-- Avatar initiales -->
+      <div class="player-avatar-sm" style="background:#ef444425;border-color:#ef444450;color:#ef4444">
+        G
+      </div>
+
+      <!-- Infos principales -->
+      <div class="player-card-info">
+        <div class="player-card-name">
+          Guillaume
+          
+        </div>
+        
+      </div>
+
+      <!-- Stats carrière rapides -->
+      <div class="player-card-stats">
+        
+        
+        
+        
+        
+        <span class="mini-stat"><span class="mini-stat-val">1.000</span><span class="mini-stat-lbl">MOY</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">2</span><span class="mini-stat-lbl">AB</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">2</span><span class="mini-stat-lbl">H</span></span>
+        
+        
+        
+      </div>
+
+      <!-- Actions -->
+      <div class="player-card-actions">
+        <a href="player-41.html" class="btn btn-secondary btn-sm">Voir</a>
+        <a href="/player/41/edit" class="btn btn-secondary btn-sm">Éditer</a>
+      </div>
+    </div>
+    
+    <div class="player-card-compact ">
+      <!-- Avatar initiales -->
+      <div class="player-avatar-sm" style="background:#ef444425;border-color:#ef444450;color:#ef4444">
+        J
+      </div>
+
+      <!-- Infos principales -->
+      <div class="player-card-info">
+        <div class="player-card-name">
+          Jonathan
+          
+        </div>
+        
+      </div>
+
+      <!-- Stats carrière rapides -->
+      <div class="player-card-stats">
+        
+        
+        
+        
+        
+        <span class="mini-stat"><span class="mini-stat-val">0.667</span><span class="mini-stat-lbl">MOY</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">3</span><span class="mini-stat-lbl">AB</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">2</span><span class="mini-stat-lbl">H</span></span>
+        
+        <span class="mini-stat"><span class="mini-stat-val" style="color:#ffd700">2</span><span class="mini-stat-lbl">TC</span></span>
+        
+      </div>
+
+      <!-- Actions -->
+      <div class="player-card-actions">
+        <a href="player-40.html" class="btn btn-secondary btn-sm">Voir</a>
+        <a href="/player/40/edit" class="btn btn-secondary btn-sm">Éditer</a>
+      </div>
+    </div>
+    
+    <div class="player-card-compact ">
+      <!-- Avatar initiales -->
+      <div class="player-avatar-sm" style="background:#ef444425;border-color:#ef444450;color:#ef4444">
+        L
+      </div>
+
+      <!-- Infos principales -->
+      <div class="player-card-info">
+        <div class="player-card-name">
+          Lea
+          
+        </div>
+        
+      </div>
+
+      <!-- Stats carrière rapides -->
+      <div class="player-card-stats">
+        
+        
+        
+        
+        
+        <span class="mini-stat"><span class="mini-stat-val">0.750</span><span class="mini-stat-lbl">MOY</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">4</span><span class="mini-stat-lbl">AB</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">3</span><span class="mini-stat-lbl">H</span></span>
+        
+        
+        
+      </div>
+
+      <!-- Actions -->
+      <div class="player-card-actions">
+        <a href="player-38.html" class="btn btn-secondary btn-sm">Voir</a>
+        <a href="/player/38/edit" class="btn btn-secondary btn-sm">Éditer</a>
+      </div>
+    </div>
+    
+    <div class="player-card-compact ">
+      <!-- Avatar initiales -->
+      <div class="player-avatar-sm" style="background:#ef444425;border-color:#ef444450;color:#ef4444">
+        O
+      </div>
+
+      <!-- Infos principales -->
+      <div class="player-card-info">
+        <div class="player-card-name">
+          Olivier
+          
+        </div>
+        
+      </div>
+
+      <!-- Stats carrière rapides -->
+      <div class="player-card-stats">
+        
+        
+        
+        
+        
+        <span class="mini-stat"><span class="mini-stat-val">1.000</span><span class="mini-stat-lbl">MOY</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">3</span><span class="mini-stat-lbl">AB</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">3</span><span class="mini-stat-lbl">H</span></span>
+        
+        <span class="mini-stat"><span class="mini-stat-val" style="color:#ffd700">1</span><span class="mini-stat-lbl">TC</span></span>
+        
+      </div>
+
+      <!-- Actions -->
+      <div class="player-card-actions">
+        <a href="player-39.html" class="btn btn-secondary btn-sm">Voir</a>
+        <a href="/player/39/edit" class="btn btn-secondary btn-sm">Éditer</a>
+      </div>
+    </div>
+    
+    <div class="player-card-compact ">
+      <!-- Avatar initiales -->
+      <div class="player-avatar-sm" style="background:#ef444425;border-color:#ef444450;color:#ef4444">
+        P
+      </div>
+
+      <!-- Infos principales -->
+      <div class="player-card-info">
+        <div class="player-card-name">
+          Phil
+          
+        </div>
+        
+      </div>
+
+      <!-- Stats carrière rapides -->
+      <div class="player-card-stats">
+        
+        
+        
+        
+        
+        <span class="mini-stat"><span class="mini-stat-val">0.833</span><span class="mini-stat-lbl">MOY</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">6</span><span class="mini-stat-lbl">AB</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">5</span><span class="mini-stat-lbl">H</span></span>
+        
+        <span class="mini-stat"><span class="mini-stat-val" style="color:#ffd700">2</span><span class="mini-stat-lbl">TC</span></span>
+        
+      </div>
+
+      <!-- Actions -->
+      <div class="player-card-actions">
+        <a href="player-35.html" class="btn btn-secondary btn-sm">Voir</a>
+        <a href="/player/35/edit" class="btn btn-secondary btn-sm">Éditer</a>
+      </div>
+    </div>
+    
+    <div class="player-card-compact ">
+      <!-- Avatar initiales -->
+      <div class="player-avatar-sm" style="background:#ef444425;border-color:#ef444450;color:#ef4444">
+        R
+      </div>
+
+      <!-- Infos principales -->
+      <div class="player-card-info">
+        <div class="player-card-name">
+          Raph
+          
+        </div>
+        
+      </div>
+
+      <!-- Stats carrière rapides -->
+      <div class="player-card-stats">
+        
+        
+        
+        
+        
+        <span class="mini-stat"><span class="mini-stat-val">0.833</span><span class="mini-stat-lbl">MOY</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">6</span><span class="mini-stat-lbl">AB</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">5</span><span class="mini-stat-lbl">H</span></span>
+        
+        <span class="mini-stat"><span class="mini-stat-val" style="color:#ffd700">1</span><span class="mini-stat-lbl">TC</span></span>
+        
+      </div>
+
+      <!-- Actions -->
+      <div class="player-card-actions">
+        <a href="player-37.html" class="btn btn-secondary btn-sm">Voir</a>
+        <a href="/player/37/edit" class="btn btn-secondary btn-sm">Éditer</a>
+      </div>
+    </div>
+    
+    <div class="player-card-compact ">
+      <!-- Avatar initiales -->
+      <div class="player-avatar-sm" style="background:#ef444425;border-color:#ef444450;color:#ef4444">
+        T
+      </div>
+
+      <!-- Infos principales -->
+      <div class="player-card-info">
+        <div class="player-card-name">
+          Tommy
+          
+        </div>
+        
+      </div>
+
+      <!-- Stats carrière rapides -->
+      <div class="player-card-stats">
+        
+        
+        
+        
+        
+        <span class="mini-stat"><span class="mini-stat-val">0.600</span><span class="mini-stat-lbl">MOY</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">5</span><span class="mini-stat-lbl">AB</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">3</span><span class="mini-stat-lbl">H</span></span>
+        
+        <span class="mini-stat"><span class="mini-stat-val" style="color:#ffd700">1</span><span class="mini-stat-lbl">TC</span></span>
+        
+      </div>
+
+      <!-- Actions -->
+      <div class="player-card-actions">
+        <a href="player-30.html" class="btn btn-secondary btn-sm">Voir</a>
+        <a href="/player/30/edit" class="btn btn-secondary btn-sm">Éditer</a>
+      </div>
+    </div>
+    
+    <div class="player-card-compact ">
+      <!-- Avatar initiales -->
+      <div class="player-avatar-sm" style="background:#ef444425;border-color:#ef444450;color:#ef4444">
+        V
+      </div>
+
+      <!-- Infos principales -->
+      <div class="player-card-info">
+        <div class="player-card-name">
+          Val
+          
+        </div>
+        
+      </div>
+
+      <!-- Stats carrière rapides -->
+      <div class="player-card-stats">
+        
+        
+        
+        
+        
+        <span class="mini-stat"><span class="mini-stat-val">1.000</span><span class="mini-stat-lbl">MOY</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">2</span><span class="mini-stat-lbl">AB</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">2</span><span class="mini-stat-lbl">H</span></span>
+        
+        <span class="mini-stat"><span class="mini-stat-val" style="color:#ffd700">1</span><span class="mini-stat-lbl">TC</span></span>
+        
+      </div>
+
+      <!-- Actions -->
+      <div class="player-card-actions">
+        <a href="player-42.html" class="btn btn-secondary btn-sm">Voir</a>
+        <a href="/player/42/edit" class="btn btn-secondary btn-sm">Éditer</a>
+      </div>
+    </div>
+    
+    <div class="player-card-compact ">
+      <!-- Avatar initiales -->
+      <div class="player-avatar-sm" style="background:#ef444425;border-color:#ef444450;color:#ef4444">
+        V
+      </div>
+
+      <!-- Infos principales -->
+      <div class="player-card-info">
+        <div class="player-card-name">
+          Vanessa
+          
+        </div>
+        
+      </div>
+
+      <!-- Stats carrière rapides -->
+      <div class="player-card-stats">
+        
+        
+        
+        
+        
+        <span class="mini-stat"><span class="mini-stat-val">0.800</span><span class="mini-stat-lbl">MOY</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">5</span><span class="mini-stat-lbl">AB</span></span>
+        <span class="mini-stat"><span class="mini-stat-val">4</span><span class="mini-stat-lbl">H</span></span>
+        
+        <span class="mini-stat"><span class="mini-stat-val" style="color:#ffd700">1</span><span class="mini-stat-lbl">TC</span></span>
+        
+      </div>
+
+      <!-- Actions -->
+      <div class="player-card-actions">
+        <a href="player-31.html" class="btn btn-secondary btn-sm">Voir</a>
+        <a href="/player/31/edit" class="btn btn-secondary btn-sm">Éditer</a>
+      </div>
+    </div>
+    
+  </div>
+  
+</div>
+
+
+<!-- Section Subs -->
+
+
+<div class="team-players-section team-players-subs" data-team-id="3"
+     style="border-top:3px dashed #6b7280">
+  <div class="section-team-header">
+    <div class="section-team-badge" style="background:#6b728020;border-color:#6b728040">
+      <span style="color:#9ca3af;font-weight:900;font-size:0.85rem">SUB</span>
+    </div>
+    <h3 style="color:#9ca3af;margin:0">Subs</h3>
+    <span class="player-count-tag">0 joueur</span>
+    <button class="btn btn-secondary btn-sm" onclick="toggleAddForm(3)" style="margin-left:auto">
+      + Ajouter un sub
+    </button>
+  </div>
+
+  
+  <p class="empty-msg" style="padding:1rem 1.25rem;color:var(--text-dim)">
+    Aucun sub enregistré.
+    <button class="btn btn-secondary btn-sm" onclick="toggleAddForm(3)">+ Ajouter</button>
+  </p>
+  
+</div>
+
+
+
+</div>
+
+<footer class="footer">
+  <p>⚾ Norballe &mdash; Ligue de Balle Molle &bull; Toutes les données sont stockées localement</p>
+</footer>
+
+<script src="static/js/app.js"></script>
+
+<script>
+function toggleAddForm(teamId) {
+  const f = document.getElementById('add-form');
+  const isHidden = f.style.display === 'none';
+  f.style.display = isHidden ? '' : 'none';
+  if (isHidden) {
+    if (teamId) {
+      const sel = document.getElementById('add-team-select');
+      if (sel) sel.value = teamId;
+    }
+    f.querySelector('input[name="name"]').focus();
+    f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function filterTeam(teamId, btn) {
+  document.querySelectorAll('.team-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.team-players-section').forEach(s => {
+    s.style.display = (teamId === null || parseInt(s.dataset.teamId) === teamId) ? '' : 'none';
+  });
+}
+</script>
+
+</body>
+</html>

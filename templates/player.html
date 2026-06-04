@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+{% block title %}{{ player.name }}{% endblock %}
+
+{% block content %}
+<div class="player-hero" style="border-left: 6px solid {{ player.team_color }}">
+  <div class="player-hero-photo">
+    {% if player.photo_path %}
+      <img src="/uploads/{{ player.photo_path }}" alt="{{ player.name }}" class="player-photo-big"/>
+    {% else %}
+      <div class="player-photo-placeholder-big" style="background: {{ player.team_color }}">{{ player.name[0] }}</div>
+    {% endif %}
+  </div>
+  <div class="player-hero-info">
+    <div class="player-hero-number" style="color: {{ player.team_color }}">#{{ player.number or '?' }}</div>
+    <h1 class="player-hero-name">{{ player.name }}</h1>
+    <div class="player-hero-meta">
+      <a href="{{ url_for('team', team_id=player.team_id) }}" class="team-badge" style="background: {{ player.team_color }}20; color: {{ player.team_color }}; border: 1px solid {{ player.team_color }}40">
+        {{ player.team_name }}
+      </a>
+      {% if player.position %}<span class="position-badge">{{ player.position }}</span>{% endif %}
+      {% if not player.active %}<span class="badge-inactive">Inactif</span>{% endif %}
+    </div>
+  </div>
+  <div class="player-hero-actions">
+    <a href="{{ url_for('player_edit', player_id=player.id) }}" class="btn btn-secondary">Modifier</a>
+    {% if seasons|length > 1 %}
+    <form method="GET" style="margin-top:0.5rem">
+      <select name="season" class="form-select" onchange="this.form.submit()">
+        <option value="">Toutes saisons</option>
+        {% for s in seasons %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+      </select>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Hot streak -->
+{% if match_stats|length >= 3 %}
+<div class="streak-bar">
+  <span class="streak-label">Forme récente</span>
+  <div class="streak-item streak-{{ hot.trend3 }}" data-tip="Moyenne sur les 3 derniers matchs">
+    <span class="streak-val">{{ '%.3f'|format(hot.last3) }}</span>
+    <span class="streak-sub">3 derniers</span>
+  </div>
+  <div class="streak-item streak-{{ hot.trend5 }}" data-tip="Moyenne sur les 5 derniers matchs">
+    <span class="streak-val">{{ '%.3f'|format(hot.last5) }}</span>
+    <span class="streak-sub">5 derniers</span>
+  </div>
+  {% if hot.trend3 == 'hot' %}<span class="streak-badge-hot">En feu</span>
+  {% elif hot.trend3 == 'cold' %}<span class="streak-badge-cold">En baisse</span>{% endif %}
+</div>
+{% endif %}
+
+<!-- Career stats -->
+<div class="section-title">Statistiques carrière</div>
+{% if career.gp %}
+<div class="stats-bar">
+  {% set cards = [
+    ('MJ',  career.gp or 0,          'Matchs joués',                    false),
+    ('AB',  career.ab or 0,          'Passages au bâton',               false),
+    ('MOY', career.avg or '.000',    'Moyenne au bâton (Hits ÷ AB)',    true),
+    ('H',   career.hits or 0,        'Coups sûrs (Hits)',               false),
+    ('1B',  career.singles or 0,     'Simples',                         false),
+    ('2B',  career.doubles or 0,     'Doubles',                         false),
+    ('CC',  career.hr or 0,          'Coups de circuit',                false),
+    ('TC',  career.runs or 0,        'Tours complets (points marqués)', false),
+    ('SLG', career.slg or '.000',    'Puissance au bâton (Slugging)',   true),
+  ] %}
+  {% for label, val, tip, accent in cards %}
+  <div class="stat-box {% if accent %}stat-box-accent{% endif %}" data-tip="{{ tip }}">
+    <span class="stat-box-val">{{ val }}</span>
+    <span class="stat-box-label">{{ label }}</span>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state"><p>Aucune statistique enregistrée pour ce joueur.</p></div>
+{% endif %}
+
+<!-- Records personnels -->
+{% if career.gp and career.gp > 0 %}
+<div class="section-title">Records personnels</div>
+<div class="records-bar">
+  {% set rec_items = [
+    ('Coups sûrs en 1 match', records.hits),
+    ('CC en 1 match', records.hr),
+    ('TC en 1 match', records.runs),
+    ('2B en 1 match', records.doubles),
+  ] %}
+  {% for label, val in rec_items if val and val > 0 %}
+  <div class="record-box">
+    <span class="record-star">★</span>
+    <span class="record-val">{{ val }}</span>
+    <span class="record-label">{{ label }}</span>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- Graphique progression -->
+{% if chart_data.labels|length > 1 %}
+<div class="section-title">Progression — Moyenne au bâton</div>
+<div class="chart-container">
+  <canvas id="playerAvgChart"></canvas>
+</div>
+{% endif %}
+
+<!-- Per-match stats -->
+{% if match_stats %}
+<div class="section-title">Stats par match</div>
+<div class="table-responsive">
+<table class="stats-table">
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Match</th>
+      <th data-tip="Passages au bâton">AB</th>
+      <th data-tip="Coups sûrs (Hits)">H</th>
+      <th data-tip="Simples">1B</th>
+      <th data-tip="Doubles">2B</th>
+      <th data-tip="Coups de circuit">CC</th>
+      <th data-tip="Tours complets (points)">TC</th>
+      <th data-tip="Moyenne au bâton (H ÷ AB)">MOY</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for ms in match_stats %}
+    <tr {% if ms.is_record %}class="record-row"{% endif %}>
+      <td>{{ ms.date|format_date }}</td>
+      <td class="match-vs">
+        {{ ms.home_name }} {{ ms.home_score }}–{{ ms.away_score }} {{ ms.away_name }}
+        {% if ms.is_record %}<span class="record-star-inline" data-tip="Record personnel">★</span>{% endif %}
+      </td>
+      <td>{{ ms.ab }}</td>
+      <td>{{ ms.hits or 0 }}</td>
+      <td>{{ ms.singles }}</td>
+      <td>{{ ms.doubles }}</td>
+      <td>{{ ms.hr }}</td>
+      <td style="color:#ffd700;font-weight:700">{{ ms.runs or 0 }}</td>
+      <td class="highlight">{{ ms.avg }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
+<!-- Actions -->
+<div class="player-actions-bar">
+  <form method="POST" action="{{ url_for('player_transfer', player_id=player.id) }}" class="inline-form">
+    <label>Transférer vers :</label>
+    <select name="new_team_id" class="form-select">
+      {% for t in all_teams %}
+        {% if t.id != player.team_id %}
+        <option value="{{ t.id }}">{{ t.name }}</option>
+        {% endif %}
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-secondary btn-sm">Transférer</button>
+  </form>
+
+  <form method="POST" action="{{ url_for('player_delete', player_id=player.id) }}"
+        onsubmit="return confirm('Supprimer ce joueur et toutes ses statistiques ?')">
+    <button type="submit" class="btn btn-danger btn-sm">Supprimer le joueur</button>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if chart_data.labels|length > 1 %}
+<script>
+const cd = {{ chart_data | tojson }};
+new Chart(document.getElementById('playerAvgChart'), {
+  type: 'line',
+  data: {
+    labels: cd.labels,
+    datasets: [
+      {
+        label: 'MOY ce match',
+        data: cd.avg,
+        borderColor: '{{ player.team_color }}',
+        backgroundColor: '{{ player.team_color }}22',
+        tension: 0.3, fill: true, pointRadius: 5, pointHoverRadius: 7
+      },
+      {
+        label: 'MOY carrière',
+        data: cd.labels.map(() => cd.career_avg),
+        borderColor: '#8b949e',
+        borderDash: [6, 3],
+        pointRadius: 0,
+        tension: 0
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: true,
+    plugins: { legend: { labels: { color: '#e6edf3' } } },
+    scales: {
+      x: { ticks: { color: '#8b949e' }, grid: { color: '#21262d' } },
+      y: { ticks: { color: '#8b949e' }, grid: { color: '#21262d' }, min: 0, max: 1,
+           ticks: { callback: v => v.toFixed(3), color: '#8b949e' } }
+    }
+  }
+});
+</script>
+{% endif %}
+{% endblock %}

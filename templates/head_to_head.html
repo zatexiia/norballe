@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% block title %}Face-à-face{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Face-à-face</h1>
+</div>
+
+<!-- Bilan global -->
+<div class="h2h-banner">
+  <div class="h2h-team" style="border-color: {{ t1.color }}">
+    <div class="h2h-abbr" style="background: {{ t1.color }}">{{ t1.abbr }}</div>
+    <div class="h2h-team-name">{{ t1.name }}</div>
+    <div class="h2h-wins" style="color: {{ t1.color }}">{{ t1_wins }}</div>
+    <div class="h2h-wins-label">Victoires</div>
+    <div class="h2h-avg-score" style="color: {{ t1.color }}">{{ t1_avg_score }} pts/match</div>
+  </div>
+
+  <div class="h2h-center">
+    <div class="h2h-record">{{ t1_wins }} – {{ ties }} – {{ t2_wins }}</div>
+    <div class="h2h-record-label">V – N – D</div>
+    <div class="h2h-total">{{ total }} match{{ 's' if total != 1 else '' }}</div>
+    {% if total > 0 %}
+    <div class="h2h-bar">
+      {% set t1_pct = (t1_wins / total * 100)|round|int %}
+      {% set t2_pct = (t2_wins / total * 100)|round|int %}
+      <div class="h2h-bar-t1" style="width:{{ t1_pct }}%;background:{{ t1.color }}"></div>
+      <div class="h2h-bar-tie" style="width:{{ ((ties/total)*100)|round|int }}%;background:#6b7280"></div>
+      <div class="h2h-bar-t2" style="width:{{ t2_pct }}%;background:{{ t2.color }}"></div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="h2h-team h2h-team-right" style="border-color: {{ t2.color }}">
+    <div class="h2h-abbr" style="background: {{ t2.color }}">{{ t2.abbr }}</div>
+    <div class="h2h-team-name">{{ t2.name }}</div>
+    <div class="h2h-wins" style="color: {{ t2.color }}">{{ t2_wins }}</div>
+    <div class="h2h-wins-label">Victoires</div>
+    <div class="h2h-avg-score" style="color: {{ t2.color }}">{{ t2_avg_score }} pts/match</div>
+  </div>
+</div>
+
+{% if score_chart.labels %}
+<!-- Graphique évolution des scores -->
+<div class="section-title">Évolution des scores</div>
+<div class="chart-container" style="max-height:280px">
+  <canvas id="scoreChart"></canvas>
+</div>
+{% endif %}
+
+<!-- Top performers H2H -->
+<div class="section-title">Top performeurs en face-à-face</div>
+<div class="grid-2">
+  <div class="leaders-card">
+    <div class="leaders-title" style="color:{{ t1.color }}">{{ t1.abbr }} — Coups de circuit</div>
+    {% for p in t1_hr %}
+    <a href="{{ url_for('player', player_id=p.id) }}" class="leader-row">
+      <span class="leader-rank">{{ loop.index }}</span>
+      <span class="leader-name">{{ p.name }}</span>
+      <span class="leader-stat">{{ p.val }} CC</span>
+    </a>
+    {% else %}<p class="empty-msg">Aucune donnée</p>{% endfor %}
+  </div>
+  <div class="leaders-card">
+    <div class="leaders-title" style="color:{{ t2.color }}">{{ t2.abbr }} — Coups de circuit</div>
+    {% for p in t2_hr %}
+    <a href="{{ url_for('player', player_id=p.id) }}" class="leader-row">
+      <span class="leader-rank">{{ loop.index }}</span>
+      <span class="leader-name">{{ p.name }}</span>
+      <span class="leader-stat">{{ p.val }} CC</span>
+    </a>
+    {% else %}<p class="empty-msg">Aucune donnée</p>{% endfor %}
+  </div>
+  <div class="leaders-card">
+    <div class="leaders-title" style="color:{{ t1.color }}">{{ t1.abbr }} — Points produits</div>
+    {% for p in t1_rbi %}
+    <a href="{{ url_for('player', player_id=p.id) }}" class="leader-row">
+      <span class="leader-rank">{{ loop.index }}</span>
+      <span class="leader-name">{{ p.name }}</span>
+      <span class="leader-stat">{{ p.val }} PP</span>
+    </a>
+    {% else %}<p class="empty-msg">Aucune donnée</p>{% endfor %}
+  </div>
+  <div class="leaders-card">
+    <div class="leaders-title" style="color:{{ t2.color }}">{{ t2.abbr }} — Points produits</div>
+    {% for p in t2_rbi %}
+    <a href="{{ url_for('player', player_id=p.id) }}" class="leader-row">
+      <span class="leader-rank">{{ loop.index }}</span>
+      <span class="leader-name">{{ p.name }}</span>
+      <span class="leader-stat">{{ p.val }} PP</span>
+    </a>
+    {% else %}<p class="empty-msg">Aucune donnée</p>{% endfor %}
+  </div>
+</div>
+
+<!-- Historique des matchs -->
+<div class="section-title">Historique des matchs</div>
+{% if matches %}
+<div class="matches-list">
+  {% for m in matches %}
+  <a href="{{ url_for('match_detail', match_id=m.id) }}" class="match-row">
+    <span class="match-date">{{ m.date|format_date }}</span>
+    <div class="match-teams">
+      <span class="match-team" style="color:{{ t1.color }}{% if m.t1_score > m.t2_score %};font-weight:900{% endif %}">{{ t1.name }}</span>
+      <span class="match-score">{{ m.t1_score }} – {{ m.t2_score }}</span>
+      <span class="match-team" style="color:{{ t2.color }}{% if m.t2_score > m.t1_score %};font-weight:900{% endif %}">{{ t2.name }}</span>
+    </div>
+    {% if m.t1_score > m.t2_score %}<span class="badge-win">{{ t1.abbr }}</span>
+    {% elif m.t2_score > m.t1_score %}<span class="badge-win" style="background:rgba(239,68,68,.2);color:{{ t2.color }}">{{ t2.abbr }}</span>
+    {% else %}<span class="badge-tie">Égalité</span>{% endif %}
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state"><p>Aucun match face-à-face enregistré.</p></div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if score_chart.labels %}
+<script>
+const sc = {{ score_chart | tojson }};
+new Chart(document.getElementById('scoreChart'), {
+  type: 'line',
+  data: {
+    labels: sc.labels,
+    datasets: [
+      { label: '{{ t1.name }}', data: sc.t1, borderColor: '{{ t1.color }}', backgroundColor: '{{ t1.color }}22', tension: 0.3, fill: true, pointRadius: 5 },
+      { label: '{{ t2.name }}', data: sc.t2, borderColor: '{{ t2.color }}', backgroundColor: '{{ t2.color }}22', tension: 0.3, fill: true, pointRadius: 5 },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: true,
+    plugins: { legend: { labels: { color: '#e6edf3' } } },
+    scales: {
+      x: { ticks: { color: '#8b949e' }, grid: { color: '#21262d' } },
+      y: { ticks: { color: '#8b949e', stepSize: 1 }, grid: { color: '#21262d' }, beginAtZero: true }
+    }
+  }
+});
+</script>
+{% endif %}
+{% endblock %}

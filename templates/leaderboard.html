@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}Classement{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <h1 class="page-title">Classement</h1>
+    <p class="page-subtitle">Cliquez sur un en-tête pour trier</p>
+  </div>
+  <div class="header-actions">
+    <!-- Filtre saison -->
+    <form method="GET" style="display:flex;gap:0.5rem;align-items:center">
+      <select name="season" class="form-select" onchange="this.form.submit()">
+        <option value="">Toutes les saisons</option>
+        {% for s in seasons %}
+        <option value="{{ s }}" {% if s == current_season %}selected{% endif %}>Saison {{ s }}</option>
+        {% endfor %}
+      </select>
+    </form>
+    <a href="{{ url_for('leaderboard_csv') }}{% if current_season %}?season={{ current_season }}{% endif %}" class="btn btn-secondary">Export CSV</a>
+  </div>
+</div>
+
+{% if players %}
+<div class="table-responsive">
+<table class="stats-table sortable-table" id="leaderboard-table">
+  <thead>
+    <tr>
+      <th class="sort-col" data-col="0">#</th>
+      <th class="sort-col" data-col="1">Joueur</th>
+      <th class="sort-col" data-col="2">Équipe</th>
+      <th class="sort-col" data-col="3" data-tip="Matchs joués">MJ</th>
+      <th class="sort-col" data-col="4" data-tip="Passages au bâton">AB</th>
+      <th class="sort-col" data-col="5" data-tip="Coups sûrs">H</th>
+      <th class="sort-col" data-col="6" data-tip="Simples">1B</th>
+      <th class="sort-col" data-col="7" data-tip="Doubles">2B</th>
+      <th class="sort-col" data-col="8" data-tip="Coups de circuit">CC</th>
+      <th class="sort-col" data-col="9" data-tip="Tours complets (points)">TC</th>
+      <th class="sort-col sort-active" data-col="10" data-tip="Moyenne au bâton">MOY</th>
+      <th class="sort-col" data-col="11" data-tip="Puissance au bâton (Total bases ÷ AB)">SLG</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for p in players %}
+    <tr>
+      <td class="rank-cell">{{ loop.index }}</td>
+      <td>
+        <a href="{{ url_for('player', player_id=p.id) }}" class="player-link">
+          {% if p.photo_path %}
+            <img class="roster-avatar" src="/uploads/{{ p.photo_path }}" alt="{{ p.name }}"/>
+          {% else %}
+            <div class="roster-avatar-placeholder" style="background:{{ p.team_color }}">{{ p.name[0] }}</div>
+          {% endif %}
+          {{ p.name }}
+        </a>
+      </td>
+      <td><span class="team-pill" style="background:{{ p.team_color }}20;color:{{ p.team_color }};border:1px solid {{ p.team_color }}40">{{ p.team_abbr }}</span></td>
+      <td>{{ p.gp or 0 }}</td>
+      <td>{{ p.ab or 0 }}</td>
+      <td>{{ p.hits or 0 }}</td>
+      <td>{{ p.singles or 0 }}</td>
+      <td>{{ p.doubles or 0 }}</td>
+      <td>{{ p.hr or 0 }}</td>
+      <td style="color:#ffd700;font-weight:700">{{ p.runs or 0 }}</td>
+      <td class="highlight">{{ p.avg }}</td>
+      <td>{{ p.slg }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="empty-state">
+  <p>Aucune statistique{% if current_season %} pour la saison {{ current_season }}{% endif %}.</p>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Tri des colonnes
+const table = document.getElementById('leaderboard-table');
+if (table) {
+  let sortCol = 10, sortAsc = false; // MOY par défaut décroissant
+
+  function sortTable(col, asc) {
+    const tbody = table.querySelector('tbody');
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+    rows.sort((a, b) => {
+      const av = a.cells[col].textContent.trim();
+      const bv = b.cells[col].textContent.trim();
+      const an = parseFloat(av) || 0;
+      const bn = parseFloat(bv) || 0;
+      if (!isNaN(an) && !isNaN(bn)) return asc ? an - bn : bn - an;
+      return asc ? av.localeCompare(bv) : bv.localeCompare(av);
+    });
+    rows.forEach((r, i) => { r.cells[0].textContent = i + 1; tbody.appendChild(r); });
+    table.querySelectorAll('.sort-col').forEach(th => th.classList.remove('sort-active','sort-asc','sort-desc'));
+    const activeTh = table.querySelector(`.sort-col[data-col="${col}"]`);
+    if (activeTh) { activeTh.classList.add('sort-active', asc ? 'sort-asc' : 'sort-desc'); }
+  }
+
+  table.querySelectorAll('.sort-col').forEach(th => {
+    th.style.cursor = 'pointer';
+    th.addEventListener('click', () => {
+      const col = parseInt(th.dataset.col);
+      if (col === sortCol) sortAsc = !sortAsc; else { sortCol = col; sortAsc = false; }
+      sortTable(sortCol, sortAsc);
+    });
+  });
+
+  sortTable(sortCol, sortAsc);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}{% if player %}Modifier {{ player.name }}{% else %}Nouveau joueur{% endif %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <a href="{{ url_for('team', team_id=team.id) }}" class="back-link">← {{ team.name }}</a>
+  <h1>{% if player %}Modifier {{ player.name }}{% else %}Ajouter un joueur{% endif %}</h1>
+</div>
+
+<div class="form-card">
+  <form method="POST" enctype="multipart/form-data">
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Nom complet *</label>
+        <input type="text" name="name" class="form-input" value="{{ player.name if player else '' }}" required placeholder="Prénom Nom"/>
+      </div>
+      <div class="form-group form-group-sm">
+        <label class="form-label">Numéro</label>
+        <input type="text" name="number" class="form-input" value="{{ player.number if player else '' }}" placeholder="00"/>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Position</label>
+      <select name="position" class="form-select">
+        <option value="">— Sélectionner —</option>
+        {% set positions = [
+          ('Lanceur', 'Lanceur (P)'),
+          ('Receveur', 'Receveur (C)'),
+          ('Première but', '1ère but (1B)'),
+          ('Deuxième but', '2e but (2B)'),
+          ('Troisième but', '3e but (3B)'),
+          ('Arrêt-court', 'Arrêt-court (SS)'),
+          ('Champ gauche', 'Champ gauche (LF)'),
+          ('Champ centre', 'Champ centre (CF)'),
+          ('Champ droit', 'Champ droit (RF)'),
+          ('Cogneur désigné', 'Cogneur désigné (DH)'),
+          ('Utilité', 'Utilité'),
+        ] %}
+        {% for val, label in positions %}
+        <option value="{{ val }}" {% if player and player.position == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Photo du joueur</label>
+      {% if player and player.photo_path %}
+        <div class="current-photo">
+          <img src="/uploads/{{ player.photo_path }}" alt="{{ player.name }}" class="preview-photo"/>
+          <p class="form-hint">Photo actuelle — téléverser une nouvelle pour remplacer</p>
+        </div>
+      {% endif %}
+      <input type="file" name="photo" class="form-input-file" accept="image/*"/>
+    </div>
+
+    {% if player %}
+    <div class="form-group">
+      <label class="form-check">
+        <input type="checkbox" name="active" value="1" {% if player.active %}checked{% endif %}/>
+        <span>Joueur actif</span>
+      </label>
+    </div>
+    {% endif %}
+
+    <div class="form-actions">
+      <a href="{{ url_for('team', team_id=team.id) }}" class="btn btn-secondary">Annuler</a>
+      <button type="submit" class="btn btn-primary">
+        {% if player %}Sauvegarder{% else %}Ajouter le joueur{% endif %}
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

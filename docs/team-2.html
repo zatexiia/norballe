@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Mittes Jaegers — Ligue de Balle Molle</title>
+  <link rel="stylesheet" href="static/css/style.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>.local-only{display:none!important}.static-banner{display:block!important}</style><div class="static-banner" style="display:none">Site public — lecture seule</div></head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-brand">
+    <a href="index.html" class="brand-link">
+      <span class="brand-icon">⚾</span>
+      <span class="brand-name">NORBALLE</span>
+    </a>
+  </div>
+  <ul class="navbar-menu">
+    <li><a href="index.html" class="nav-link ">Tableau de bord</a></li>
+    <li><a href="leaderboard.html" class="nav-link ">Classement</a></li>
+    <li><a href="head-to-head.html" class="nav-link ">Face-à-face</a></li>
+    <li><a href="joueurs.html" class="nav-link ">Joueurs</a></li>
+    <li><a href="matches.html" class="nav-link ">Matchs</a></li>
+    <li class="local-only"><a href="/match/add" class="nav-link nav-cta">+ Nouveau match</a></li>
+    <li class="local-only"><a href="/settings" class="nav-link ">⚙</a></li>
+    <li class="local-only"><a href="/publier" class="nav-link nav-publish ">↑ Publier</a></li>
+  </ul>
+</nav>
+
+<div class="container">
+  
+    
+  
+
+  
+<div class="team-hero" style="--team-color: #ef4444; border-left: 6px solid #ef4444">
+  <div class="team-hero-left">
+    <div class="team-abbr-big" style="background: #ef4444">MJ</div>
+    <div>
+      <h1 class="team-hero-name">Mittes Jaegers</h1>
+      <div class="team-record-big">1V &nbsp;–&nbsp; 1D</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:0.75rem">
+    <a href="/team/2/export.csv" class="btn btn-secondary">Export CSV</a>
+    <a href="/team/2/player/add" class="btn btn-primary">+ Ajouter un joueur</a>
+  </div>
+</div>
+
+<!-- Team Totals -->
+<div class="section-title">Statistiques collectives</div>
+<div class="stats-bar">
+  
+  
+  <div class="stat-box" data-tip="Moyenne au bâton (Hits ÷ AB)">
+    <span class="stat-box-val">0.759</span>
+    <span class="stat-box-label">MOY</span>
+  </div>
+  
+  <div class="stat-box" data-tip="Coups de circuit">
+    <span class="stat-box-val">0</span>
+    <span class="stat-box-label">CC</span>
+  </div>
+  
+  <div class="stat-box" data-tip="Tours complets (points)">
+    <span class="stat-box-val">13</span>
+    <span class="stat-box-label">TC</span>
+  </div>
+  
+  <div class="stat-box" data-tip="Coups sûrs">
+    <span class="stat-box-val">44</span>
+    <span class="stat-box-label">H</span>
+  </div>
+  
+  <div class="stat-box" data-tip="Simples">
+    <span class="stat-box-val">44</span>
+    <span class="stat-box-label">1B</span>
+  </div>
+  
+  <div class="stat-box" data-tip="Doubles">
+    <span class="stat-box-val">0</span>
+    <span class="stat-box-label">2B</span>
+  </div>
+  
+  <div class="stat-box" data-tip="Passages au bâton">
+    <span class="stat-box-val">58</span>
+    <span class="stat-box-label">AB</span>
+  </div>
+  
+  <div class="stat-box" data-tip="Puissance au bâton (Slugging)">
+    <span class="stat-box-val">0.759</span>
+    <span class="stat-box-label">SLG</span>
+  </div>
+  
+</div>
+
+<!-- Graphique moyennes par joueur -->
+
+<div class="section-title">Moyenne au bâton par joueur</div>
+<div class="chart-container" style="max-height:260px">
+  <canvas id="teamAvgChart"></canvas>
+</div>
+
+
+<!-- Roster table -->
+<div class="section-title">Effectif</div>
+
+<div class="table-responsive">
+<table class="stats-table">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Joueur</th>
+      <th data-tip="Position">Pos.</th>
+      <th data-tip="Matchs joués">MJ</th>
+      <th data-tip="Passages au bâton">AB</th>
+      <th data-tip="Coups sûrs">H</th>
+      <th data-tip="Simples">1B</th>
+      <th data-tip="Doubles">2B</th>
+      <th data-tip="Coups de circuit">CC</th>
+      <th data-tip="Tours complets (points)">TC</th>
+      <th data-tip="Moyenne au bâton (H ÷ AB)">MOY</th>
+      <th data-tip="Puissance au bâton">SLG</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    
+    
+    <tr>
+      <td class="num-cell">—</td>
+      <td>
+        <a href="player-34.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder">C</div>
+          
+          Celine
+          
+        </a>
+      </td>
+      <td>—</td>
+      <td>2</td>
+      <td>5</td>
+      <td>5</td>
+      <td>5</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">1</td>
+      <td class="highlight">1.000</td>
+      <td>1.000</td>
+      <td class="actions-cell">
+        <div class="row-actions">
+          <a href="/player/34/edit" class="btn btn-xs btn-secondary">Modifier</a>
+          <form method="POST" action="/player/34/delete"
+                onsubmit="return confirm('Supprimer Celine et toutes ses statistiques ?')">
+            <button type="submit" class="btn btn-xs btn-danger">Supprimer</button>
+          </form>
+          
+          <form method="POST" action="/player/34/transfer" class="transfer-form">
+            <select name="new_team_id" class="form-select form-select-xs">
+              
+              <option value="1">→ ML</option>
+              
+              <option value="3">→ SUB</option>
+              
+            </select>
+            <button type="submit" class="btn btn-xs btn-secondary">Mv</button>
+          </form>
+          
+        </div>
+      </td>
+    </tr>
+    
+    
+    <tr>
+      <td class="num-cell">—</td>
+      <td>
+        <a href="player-36.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder">D</div>
+          
+          Damien
+          
+        </a>
+      </td>
+      <td>—</td>
+      <td>2</td>
+      <td>6</td>
+      <td>5</td>
+      <td>5</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">3</td>
+      <td class="highlight">0.833</td>
+      <td>0.833</td>
+      <td class="actions-cell">
+        <div class="row-actions">
+          <a href="/player/36/edit" class="btn btn-xs btn-secondary">Modifier</a>
+          <form method="POST" action="/player/36/delete"
+                onsubmit="return confirm('Supprimer Damien et toutes ses statistiques ?')">
+            <button type="submit" class="btn btn-xs btn-danger">Supprimer</button>
+          </form>
+          
+          <form method="POST" action="/player/36/transfer" class="transfer-form">
+            <select name="new_team_id" class="form-select form-select-xs">
+              
+              <option value="1">→ ML</option>
+              
+              <option value="3">→ SUB</option>
+              
+            </select>
+            <button type="submit" class="btn btn-xs btn-secondary">Mv</button>
+          </form>
+          
+        </div>
+      </td>
+    </tr>
+    
+    
+    <tr>
+      <td class="num-cell">—</td>
+      <td>
+        <a href="player-32.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder">E</div>
+          
+          Emilie
+          
+        </a>
+      </td>
+      <td>—</td>
+      <td>2</td>
+      <td>6</td>
+      <td>5</td>
+      <td>5</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">0</td>
+      <td class="highlight">0.833</td>
+      <td>0.833</td>
+      <td class="actions-cell">
+        <div class="row-actions">
+          <a href="/player/32/edit" class="btn btn-xs btn-secondary">Modifier</a>
+          <form method="POST" action="/player/32/delete"
+                onsubmit="return confirm('Supprimer Emilie et toutes ses statistiques ?')">
+            <button type="submit" class="btn btn-xs btn-danger">Supprimer</button>
+          </form>
+          
+          <form method="POST" action="/player/32/transfer" class="transfer-form">
+            <select name="new_team_id" class="form-select form-select-xs">
+              
+              <option value="1">→ ML</option>
+              
+              <option value="3">→ SUB</option>
+              
+            </select>
+            <button type="submit" class="btn btn-xs btn-secondary">Mv</button>
+          </form>
+          
+        </div>
+      </td>
+    </tr>
+    
+    
+    <tr>
+      <td class="num-cell">—</td>
+      <td>
+        <a href="player-33.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder">F</div>
+          
+          Fred
+          
+        </a>
+      </td>
+      <td>—</td>
+      <td>2</td>
+      <td>5</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">0</td>
+      <td class="highlight">0.000</td>
+      <td>0.000</td>
+      <td class="actions-cell">
+        <div class="row-actions">
+          <a href="/player/33/edit" class="btn btn-xs btn-secondary">Modifier</a>
+          <form method="POST" action="/player/33/delete"
+                onsubmit="return confirm('Supprimer Fred et toutes ses statistiques ?')">
+            <button type="submit" class="btn btn-xs btn-danger">Supprimer</button>
+          </form>
+          
+          <form method="POST" action="/player/33/transfer" class="transfer-form">
+            <select name="new_team_id" class="form-select form-select-xs">
+              
+              <option value="1">→ ML</option>
+              
+              <option value="3">→ SUB</option>
+              
+            </select>
+            <button type="submit" class="btn btn-xs btn-secondary">Mv</button>
+          </form>
+          
+        </div>
+      </td>
+    </tr>
+    
+    
+    <tr>
+      <td class="num-cell">—</td>
+      <td>
+        <a href="player-41.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder">G</div>
+          
+          Guillaume
+          
+        </a>
+      </td>
+      <td>—</td>
+      <td>1</td>
+      <td>2</td>
+      <td>2</td>
+      <td>2</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">0</td>
+      <td class="highlight">1.000</td>
+      <td>1.000</td>
+      <td class="actions-cell">
+        <div class="row-actions">
+          <a href="/player/41/edit" class="btn btn-xs btn-secondary">Modifier</a>
+          <form method="POST" action="/player/41/delete"
+                onsubmit="return confirm('Supprimer Guillaume et toutes ses statistiques ?')">
+            <button type="submit" class="btn btn-xs btn-danger">Supprimer</button>
+          </form>
+          
+          <form method="POST" action="/player/41/transfer" class="transfer-form">
+            <select name="new_team_id" class="form-select form-select-xs">
+              
+              <option value="1">→ ML</option>
+              
+              <option value="3">→ SUB</option>
+              
+            </select>
+            <button type="submit" class="btn btn-xs btn-secondary">Mv</button>
+          </form>
+          
+        </div>
+      </td>
+    </tr>
+    
+    
+    <tr>
+      <td class="num-cell">—</td>
+      <td>
+        <a href="player-40.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder">J</div>
+          
+          Jonathan
+          
+        </a>
+      </td>
+      <td>—</td>
+      <td>1</td>
+      <td>3</td>
+      <td>2</td>
+      <td>2</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">2</td>
+      <td class="highlight">0.667</td>
+      <td>0.667</td>
+      <td class="actions-cell">
+        <div class="row-actions">
+          <a href="/player/40/edit" class="btn btn-xs btn-secondary">Modifier</a>
+          <form method="POST" action="/player/40/delete"
+                onsubmit="return confirm('Supprimer Jonathan et toutes ses statistiques ?')">
+            <button type="submit" class="btn btn-xs btn-danger">Supprimer</button>
+          </form>
+          
+          <form method="POST" action="/player/40/transfer" class="transfer-form">
+            <select name="new_team_id" class="form-select form-select-xs">
+              
+              <option value="1">→ ML</option>
+              
+              <option value="3">→ SUB</option>
+              
+            </select>
+            <button type="submit" class="btn btn-xs btn-secondary">Mv</button>
+          </form>
+          
+        </div>
+      </td>
+    </tr>
+    
+    
+    <tr>
+      <td class="num-cell">—</td>
+      <td>
+        <a href="player-38.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder">L</div>
+          
+          Lea
+          
+        </a>
+      </td>
+      <td>—</td>
+      <td>2</td>
+      <td>4</td>
+      <td>3</td>
+      <td>3</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">0</td>
+      <td class="highlight">0.750</td>
+      <td>0.750</td>
+      <td class="actions-cell">
+        <div class="row-actions">
+          <a href="/player/38/edit" class="btn btn-xs btn-secondary">Modifier</a>
+          <form method="POST" action="/player/38/delete"
+                onsubmit="return confirm('Supprimer Lea et toutes ses statistiques ?')">
+            <button type="submit" class="btn btn-xs btn-danger">Supprimer</button>
+          </form>
+          
+          <form method="POST" action="/player/38/transfer" class="transfer-form">
+            <select name="new_team_id" class="form-select form-select-xs">
+              
+              <option value="1">→ ML</option>
+              
+              <option value="3">→ SUB</option>
+              
+            </select>
+            <button type="submit" class="btn btn-xs btn-secondary">Mv</button>
+          </form>
+          
+        </div>
+      </td>
+    </tr>
+    
+    
+    <tr>
+      <td class="num-cell">—</td>
+      <td>
+        <a href="player-39.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder">O</div>
+          
+          Olivier
+          
+        </a>
+      </td>
+      <td>—</td>
+      <td>1</td>
+      <td>3</td>
+      <td>3</td>
+      <td>3</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">1</td>
+      <td class="highlight">1.000</td>
+      <td>1.000</td>
+      <td class="actions-cell">
+        <div class="row-actions">
+          <a href="/player/39/edit" class="btn btn-xs btn-secondary">Modifier</a>
+          <form method="POST" action="/player/39/delete"
+                onsubmit="return confirm('Supprimer Olivier et toutes ses statistiques ?')">
+            <button type="submit" class="btn btn-xs btn-danger">Supprimer</button>
+          </form>
+          
+          <form method="POST" action="/player/39/transfer" class="transfer-form">
+            <select name="new_team_id" class="form-select form-select-xs">
+              
+              <option value="1">→ ML</option>
+              
+              <option value="3">→ SUB</option>
+              
+            </select>
+            <button type="submit" class="btn btn-xs btn-secondary">Mv</button>
+          </form>
+          
+        </div>
+      </td>
+    </tr>
+    
+    
+    <tr>
+      <td class="num-cell">—</td>
+      <td>
+        <a href="player-35.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder">P</div>
+          
+          Phil
+          
+        </a>
+      </td>
+      <td>—</td>
+      <td>2</td>
+      <td>6</td>
+      <td>5</td>
+      <td>5</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">2</td>
+      <td class="highlight">0.833</td>
+      <td>0.833</td>
+      <td class="actions-cell">
+        <div class="row-actions">
+          <a href="/player/35/edit" class="btn btn-xs btn-secondary">Modifier</a>
+          <form method="POST" action="/player/35/delete"
+                onsubmit="return confirm('Supprimer Phil et toutes ses statistiques ?')">
+            <button type="submit" class="btn btn-xs btn-danger">Supprimer</button>
+          </form>
+          
+          <form method="POST" action="/player/35/transfer" class="transfer-form">
+            <select name="new_team_id" class="form-select form-select-xs">
+              
+              <option value="1">→ ML</option>
+              
+              <option value="3">→ SUB</option>
+              
+            </select>
+            <button type="submit" class="btn btn-xs btn-secondary">Mv</button>
+          </form>
+          
+        </div>
+      </td>
+    </tr>
+    
+    
+    <tr>
+      <td class="num-cell">—</td>
+      <td>
+        <a href="player-37.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder">R</div>
+          
+          Raph
+          
+        </a>
+      </td>
+      <td>—</td>
+      <td>2</td>
+      <td>6</td>
+      <td>5</td>
+      <td>5</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">1</td>
+      <td class="highlight">0.833</td>
+      <td>0.833</td>
+      <td class="actions-cell">
+        <div class="row-actions">
+          <a href="/player/37/edit" class="btn btn-xs btn-secondary">Modifier</a>
+          <form method="POST" action="/player/37/delete"
+                onsubmit="return confirm('Supprimer Raph et toutes ses statistiques ?')">
+            <button type="submit" class="btn btn-xs btn-danger">Supprimer</button>
+          </form>
+          
+          <form method="POST" action="/player/37/transfer" class="transfer-form">
+            <select name="new_team_id" class="form-select form-select-xs">
+              
+              <option value="1">→ ML</option>
+              
+              <option value="3">→ SUB</option>
+              
+            </select>
+            <button type="submit" class="btn btn-xs btn-secondary">Mv</button>
+          </form>
+          
+        </div>
+      </td>
+    </tr>
+    
+    
+    <tr>
+      <td class="num-cell">—</td>
+      <td>
+        <a href="player-30.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder">T</div>
+          
+          Tommy
+          
+        </a>
+      </td>
+      <td>—</td>
+      <td>2</td>
+      <td>5</td>
+      <td>3</td>
+      <td>3</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">1</td>
+      <td class="highlight">0.600</td>
+      <td>0.600</td>
+      <td class="actions-cell">
+        <div class="row-actions">
+          <a href="/player/30/edit" class="btn btn-xs btn-secondary">Modifier</a>
+          <form method="POST" action="/player/30/delete"
+                onsubmit="return confirm('Supprimer Tommy et toutes ses statistiques ?')">
+            <button type="submit" class="btn btn-xs btn-danger">Supprimer</button>
+          </form>
+          
+          <form method="POST" action="/player/30/transfer" class="transfer-form">
+            <select name="new_team_id" class="form-select form-select-xs">
+              
+              <option value="1">→ ML</option>
+              
+              <option value="3">→ SUB</option>
+              
+            </select>
+            <button type="submit" class="btn btn-xs btn-secondary">Mv</button>
+          </form>
+          
+        </div>
+      </td>
+    </tr>
+    
+    
+    <tr>
+      <td class="num-cell">—</td>
+      <td>
+        <a href="player-42.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder">V</div>
+          
+          Val
+          
+        </a>
+      </td>
+      <td>—</td>
+      <td>1</td>
+      <td>2</td>
+      <td>2</td>
+      <td>2</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">1</td>
+      <td class="highlight">1.000</td>
+      <td>1.000</td>
+      <td class="actions-cell">
+        <div class="row-actions">
+          <a href="/player/42/edit" class="btn btn-xs btn-secondary">Modifier</a>
+          <form method="POST" action="/player/42/delete"
+                onsubmit="return confirm('Supprimer Val et toutes ses statistiques ?')">
+            <button type="submit" class="btn btn-xs btn-danger">Supprimer</button>
+          </form>
+          
+          <form method="POST" action="/player/42/transfer" class="transfer-form">
+            <select name="new_team_id" class="form-select form-select-xs">
+              
+              <option value="1">→ ML</option>
+              
+              <option value="3">→ SUB</option>
+              
+            </select>
+            <button type="submit" class="btn btn-xs btn-secondary">Mv</button>
+          </form>
+          
+        </div>
+      </td>
+    </tr>
+    
+    
+    <tr>
+      <td class="num-cell">—</td>
+      <td>
+        <a href="player-31.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder">V</div>
+          
+          Vanessa
+          
+        </a>
+      </td>
+      <td>—</td>
+      <td>2</td>
+      <td>5</td>
+      <td>4</td>
+      <td>4</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">1</td>
+      <td class="highlight">0.800</td>
+      <td>0.800</td>
+      <td class="actions-cell">
+        <div class="row-actions">
+          <a href="/player/31/edit" class="btn btn-xs btn-secondary">Modifier</a>
+          <form method="POST" action="/player/31/delete"
+                onsubmit="return confirm('Supprimer Vanessa et toutes ses statistiques ?')">
+            <button type="submit" class="btn btn-xs btn-danger">Supprimer</button>
+          </form>
+          
+          <form method="POST" action="/player/31/transfer" class="transfer-form">
+            <select name="new_team_id" class="form-select form-select-xs">
+              
+              <option value="1">→ ML</option>
+              
+              <option value="3">→ SUB</option>
+              
+            </select>
+            <button type="submit" class="btn btn-xs btn-secondary">Mv</button>
+          </form>
+          
+        </div>
+      </td>
+    </tr>
+    
+  </tbody>
+</table>
+</div>
+
+
+<!-- Match history -->
+<div class="section-title">Historique des matchs</div>
+
+<div class="matches-list">
+  
+  <a href="match-8.html" class="match-row">
+    <span class="match-date">17 Sep 2024</span>
+    <div class="match-teams">
+      <span class="match-team " style="color: #8b5cf6">Mythes et Légendes</span>
+      <span class="match-score">8 – 7</span>
+      <span class="match-team match-team-us" style="color: #ef4444">Mittes Jaegers</span>
+    </div>
+    
+    
+    
+      <span class="badge-loss">D</span>
+    
+  </a>
+  
+  <a href="match-6.html" class="match-row">
+    <span class="match-date">15 Jun 2024</span>
+    <div class="match-teams">
+      <span class="match-team " style="color: #8b5cf6">Mythes et Légendes</span>
+      <span class="match-score">5 – 6</span>
+      <span class="match-team match-team-us" style="color: #ef4444">Mittes Jaegers</span>
+    </div>
+    
+    
+    
+      <span class="badge-win">V</span>
+    
+  </a>
+  
+</div>
+
+
+
+</div>
+
+<footer class="footer">
+  <p>⚾ Norballe &mdash; Ligue de Balle Molle &bull; Toutes les données sont stockées localement</p>
+</footer>
+
+<script src="static/js/app.js"></script>
+
+
+<script>
+const teamPlayers = [
+  { name: "Celine", avg: 1.000, hr: 0, rbi: 0 },
+
+  { name: "Damien", avg: 0.833, hr: 0, rbi: 2 },
+
+  { name: "Emilie", avg: 0.833, hr: 0, rbi: 2 },
+
+  { name: "Fred", avg: 0.000, hr: 0, rbi: 0 },
+
+  { name: "Guillaume", avg: 1.000, hr: 0, rbi: 0 },
+
+  { name: "Jonathan", avg: 0.667, hr: 0, rbi: 2 },
+
+  { name: "Lea", avg: 0.750, hr: 0, rbi: 1 },
+
+  { name: "Olivier", avg: 1.000, hr: 0, rbi: 0 },
+
+  { name: "Phil", avg: 0.833, hr: 0, rbi: 1 },
+
+  { name: "Raph", avg: 0.833, hr: 0, rbi: 1 },
+
+  { name: "Tommy", avg: 0.600, hr: 0, rbi: 1 },
+
+  { name: "Val", avg: 1.000, hr: 0, rbi: 1 },
+
+  { name: "Vanessa", avg: 0.800, hr: 0, rbi: 2 },
+].sort((a, b) => b.avg - a.avg);
+
+new Chart(document.getElementById('teamAvgChart'), {
+  type: 'bar',
+  data: {
+    labels: teamPlayers.map(p => p.name),
+    datasets: [{
+      label: 'Moyenne au bâton',
+      data: teamPlayers.map(p => p.avg),
+      backgroundColor: '#ef444499',
+      borderColor: '#ef4444',
+      borderWidth: 1,
+      borderRadius: 4,
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { color: '#8b949e', callback: v => v.toFixed(3) }, grid: { color: '#21262d' }, min: 0, max: 1 },
+      y: { ticks: { color: '#e6edf3' }, grid: { color: '#21262d' } }
+    }
+  }
+});
+</script>
+
+
+</body>
+</html>

@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% block title %}Révision de l'import XML{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <a href="{{ url_for('matches') }}" class="back-link">← Annuler l'import</a>
+  <h1>Révision avant import</h1>
+  <p class="page-subtitle">Vérifiez les informations et associez les joueurs inconnus avant de confirmer.</p>
+</div>
+
+<form method="POST" action="{{ url_for('import_confirm') }}">
+  <input type="hidden" name="p_count" value="{{ players_data|length }}"/>
+
+  <!-- Infos du match -->
+  <div class="form-card">
+    <h3>Informations du match</h3>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Date</label>
+        <input type="date" name="date" class="form-input" value="{{ match_info.date }}" required/>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Équipe locale — Score</label>
+        <div style="display:flex;gap:0.5rem">
+          <select name="home_team_id" class="form-select">
+            {% for t in all_teams if t.abbr != 'SUB' %}
+            <option value="{{ t.id }}" {% if t.id == home_team_id %}selected{% endif %}>{{ t.name }}</option>
+            {% endfor %}
+          </select>
+          <input type="number" name="home_score" class="form-input score-input" value="{{ match_info.home_score }}" min="0" style="width:70px"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Équipe visiteur — Score</label>
+        <div style="display:flex;gap:0.5rem">
+          <select name="away_team_id" class="form-select">
+            {% for t in all_teams if t.abbr != 'SUB' %}
+            <option value="{{ t.id }}" {% if t.id == away_team_id %}selected{% endif %}>{{ t.name }}</option>
+            {% endfor %}
+          </select>
+          <input type="number" name="away_score" class="form-input score-input" value="{{ match_info.away_score }}" min="0" style="width:70px"/>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Joueurs -->
+  <div class="section-title">Joueurs détectés ({{ players_data|length }})</div>
+
+  {% set found_count    = players_data | selectattr('matched') | list | length %}
+  {% set notfound_count = players_data | length - found_count %}
+  <div class="import-summary">
+    <span class="import-badge import-badge-ok">{{ found_count }} reconnu(s)</span>
+    {% if notfound_count > 0 %}
+    <span class="import-badge import-badge-warn">{{ notfound_count }} inconnu(s) — action requise</span>
+    {% endif %}
+  </div>
+
+  {% for pd in players_data %}
+  {% set i = loop.index0 %}
+
+  <!-- Hidden stats -->
+  <input type="hidden" name="p_{{ i }}_name"           value="{{ pd.name }}"/>
+  <input type="hidden" name="p_{{ i }}_sub_for"        value="{{ pd.playing_for_team.id if pd.is_sub and pd.playing_for_team else '' }}"/>
+  {% for stat, val in pd.stats.items() %}
+  <input type="hidden" name="p_{{ i }}_{{ stat }}"     value="{{ val }}"/>
+  {% endfor %}
+
+  <div class="player-import-row {% if pd.matched %}player-import-found{% else %}player-import-unknown{% endif %}">
+    <div class="player-import-left">
+      {% if pd.is_sub %}
+        <span class="sub-badge">SUB</span>
+      {% endif %}
+      <div>
+        <div class="player-import-name">{{ pd.name }}</div>
+        <div class="player-import-team">
+          {% if pd.is_sub %}
+            Remplaçant
+            {% if pd.playing_for_team %} — joue pour <strong>{{ pd.playing_for_team.name }}</strong>{% endif %}
+          {% else %}
+            {{ pd.team_name }}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="player-import-stats">
+      {% set s = pd.stats %}
+      {% if s.ab > 0 or s.singles > 0 or s.hr > 0 %}
+        <span class="stat-pill">{{ s.ab }} AB</span>
+        <span class="stat-pill">{{ s.singles + s.doubles + s.hr }} H</span>
+        {% if s.hr > 0 %}<span class="stat-pill stat-pill-gold">{{ s.hr }} CC</span>{% endif %}
+        {% if s.rbi > 0 %}<span class="stat-pill">{{ s.rbi }} PP</span>{% endif %}
+      {% endif %}
+    </div>
+
+    <div class="player-import-action">
+      {% if pd.matched %}
+        <!-- Trouvé automatiquement -->
+        <div class="import-found-label">
+          Associé automatiquement à <strong>{{ pd.matched.name }}</strong>
+          <span style="color:var(--text-muted);font-size:0.75rem">({{ pd.matched.team_name }})</span>
+        </div>
+        <select name="p_{{ i }}_action" class="form-select form-select-sm">
+          <option value="match:{{ pd.matched.id }}" selected>✓ Garder — {{ pd.matched.name }}</option>
+          <optgroup label="C'est en réalité...">
+            {% for existing in all_players %}
+              {% if existing.id != pd.matched.id %}
+              <option value="match:{{ existing.id }}">{{ existing.name }} — {{ existing.team_name }}</option>
+              {% endif %}
+            {% endfor %}
+          </optgroup>
+          <optgroup label="Autres actions">
+            {% for t in all_teams %}
+            <option value="create:{{ t.id }}">Créer nouveau dans {{ t.name }}</option>
+            {% endfor %}
+            <option value="skip">Ignorer ce joueur</option>
+          </optgroup>
+        </select>
+      {% else %}
+        <!-- Inconnu — joueurs existants en PREMIER -->
+        <div class="import-unknown-label">
+          Non reconnu — mal orthographié ? Choisissez le bon joueur ci-dessous :
+        </div>
+        <select name="p_{{ i }}_action" class="form-select form-select-sm import-action-required">
+          <optgroup label="Joueur existant (mauvaise orthographe ?)">
+            {% for existing in all_players %}
+            <option value="match:{{ existing.id }}">{{ existing.name }} — {{ existing.team_name }}</option>
+            {% endfor %}
+          </optgroup>
+          <optgroup label="Créer comme nouveau joueur">
+            {% if pd.team %}
+            <option value="create:{{ pd.team.id }}" selected>Nouveau dans {{ pd.team.name }}</option>
+            {% endif %}
+            {% for t in all_teams %}
+              {% if not pd.team or t.id != pd.team.id %}
+              <option value="create:{{ t.id }}">Nouveau dans {{ t.name }}</option>
+              {% endif %}
+            {% endfor %}
+          </optgroup>
+          <option value="skip">— Ignorer ce joueur —</option>
+        </select>
+      {% endif %}
+    </div>
+  </div>
+
+  {% endfor %}
+
+  <div class="form-actions sticky-actions">
+    <a href="{{ url_for('matches') }}" class="btn btn-secondary">Annuler</a>
+    <button type="submit" class="btn btn-primary btn-lg">Confirmer l'import</button>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Classement — Ligue de Balle Molle</title>
+  <link rel="stylesheet" href="static/css/style.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>.local-only{display:none!important}.static-banner{display:block!important}</style><div class="static-banner" style="display:none">Site public — lecture seule</div></head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-brand">
+    <a href="index.html" class="brand-link">
+      <span class="brand-icon">⚾</span>
+      <span class="brand-name">NORBALLE</span>
+    </a>
+  </div>
+  <ul class="navbar-menu">
+    <li><a href="index.html" class="nav-link ">Tableau de bord</a></li>
+    <li><a href="leaderboard.html" class="nav-link active">Classement</a></li>
+    <li><a href="head-to-head.html" class="nav-link ">Face-à-face</a></li>
+    <li><a href="joueurs.html" class="nav-link ">Joueurs</a></li>
+    <li><a href="matches.html" class="nav-link ">Matchs</a></li>
+    <li class="local-only"><a href="/match/add" class="nav-link nav-cta">+ Nouveau match</a></li>
+    <li class="local-only"><a href="/settings" class="nav-link ">⚙</a></li>
+    <li class="local-only"><a href="/publier" class="nav-link nav-publish ">↑ Publier</a></li>
+  </ul>
+</nav>
+
+<div class="container">
+  
+    
+  
+
+  
+<div class="page-header-row">
+  <div>
+    <h1 class="page-title">Classement</h1>
+    <p class="page-subtitle">Cliquez sur un en-tête pour trier</p>
+  </div>
+  <div class="header-actions">
+    <!-- Filtre saison -->
+    <form method="GET" style="display:flex;gap:0.5rem;align-items:center">
+      <select name="season" class="form-select" onchange="this.form.submit()">
+        <option value="">Toutes les saisons</option>
+        
+        <option value="2024" >Saison 2024</option>
+        
+      </select>
+    </form>
+    <a href="/leaderboard/export.csv" class="btn btn-secondary">Export CSV</a>
+  </div>
+</div>
+
+
+<div class="table-responsive">
+<table class="stats-table sortable-table" id="leaderboard-table">
+  <thead>
+    <tr>
+      <th class="sort-col" data-col="0">#</th>
+      <th class="sort-col" data-col="1">Joueur</th>
+      <th class="sort-col" data-col="2">Équipe</th>
+      <th class="sort-col" data-col="3" data-tip="Matchs joués">MJ</th>
+      <th class="sort-col" data-col="4" data-tip="Passages au bâton">AB</th>
+      <th class="sort-col" data-col="5" data-tip="Coups sûrs">H</th>
+      <th class="sort-col" data-col="6" data-tip="Simples">1B</th>
+      <th class="sort-col" data-col="7" data-tip="Doubles">2B</th>
+      <th class="sort-col" data-col="8" data-tip="Coups de circuit">CC</th>
+      <th class="sort-col" data-col="9" data-tip="Tours complets (points)">TC</th>
+      <th class="sort-col sort-active" data-col="10" data-tip="Moyenne au bâton">MOY</th>
+      <th class="sort-col" data-col="11" data-tip="Puissance au bâton (Total bases ÷ AB)">SLG</th>
+    </tr>
+  </thead>
+  <tbody>
+    
+    <tr>
+      <td class="rank-cell">1</td>
+      <td>
+        <a href="player-20.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder" style="background:#8b5cf6">M</div>
+          
+          Melanie
+        </a>
+      </td>
+      <td><span class="team-pill" style="background:#8b5cf620;color:#8b5cf6;border:1px solid #8b5cf640">ML</span></td>
+      <td>2</td>
+      <td>4</td>
+      <td>2</td>
+      <td>2</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">0</td>
+      <td class="highlight">0.500</td>
+      <td>0.500</td>
+    </tr>
+    
+    <tr>
+      <td class="rank-cell">2</td>
+      <td>
+        <a href="player-21.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder" style="background:#8b5cf6">A</div>
+          
+          Antoine
+        </a>
+      </td>
+      <td><span class="team-pill" style="background:#8b5cf620;color:#8b5cf6;border:1px solid #8b5cf640">ML</span></td>
+      <td>2</td>
+      <td>6</td>
+      <td>4</td>
+      <td>4</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">2</td>
+      <td class="highlight">0.667</td>
+      <td>0.667</td>
+    </tr>
+    
+    <tr>
+      <td class="rank-cell">3</td>
+      <td>
+        <a href="player-22.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder" style="background:#8b5cf6">J</div>
+          
+          Joey
+        </a>
+      </td>
+      <td><span class="team-pill" style="background:#8b5cf620;color:#8b5cf6;border:1px solid #8b5cf640">ML</span></td>
+      <td>1</td>
+      <td>3</td>
+      <td>2</td>
+      <td>2</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">2</td>
+      <td class="highlight">0.667</td>
+      <td>0.667</td>
+    </tr>
+    
+    <tr>
+      <td class="rank-cell">4</td>
+      <td>
+        <a href="player-23.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder" style="background:#8b5cf6">M</div>
+          
+          Marianne
+        </a>
+      </td>
+      <td><span class="team-pill" style="background:#8b5cf620;color:#8b5cf6;border:1px solid #8b5cf640">ML</span></td>
+      <td>2</td>
+      <td>6</td>
+      <td>4</td>
+      <td>4</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">1</td>
+      <td class="highlight">0.667</td>
+      <td>0.667</td>
+    </tr>
+    
+    <tr>
+      <td class="rank-cell">5</td>
+      <td>
+        <a href="player-24.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder" style="background:#8b5cf6">N</div>
+          
+          Niccolo
+        </a>
+      </td>
+      <td><span class="team-pill" style="background:#8b5cf620;color:#8b5cf6;border:1px solid #8b5cf640">ML</span></td>
+      <td>2</td>
+      <td>5</td>
+      <td>5</td>
+      <td>5</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">1</td>
+      <td class="highlight">1.000</td>
+      <td>1.000</td>
+    </tr>
+    
+    <tr>
+      <td class="rank-cell">6</td>
+      <td>
+        <a href="player-25.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder" style="background:#8b5cf6">C</div>
+          
+          Charly
+        </a>
+      </td>
+      <td><span class="team-pill" style="background:#8b5cf620;color:#8b5cf6;border:1px solid #8b5cf640">ML</span></td>
+      <td>2</td>
+      <td>5</td>
+      <td>3</td>
+      <td>3</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">1</td>
+      <td class="highlight">0.600</td>
+      <td>0.600</td>
+    </tr>
+    
+    <tr>
+      <td class="rank-cell">7</td>
+      <td>
+        <a href="player-26.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder" style="background:#8b5cf6">K</div>
+          
+          Killian
+        </a>
+      </td>
+      <td><span class="team-pill" style="background:#8b5cf620;color:#8b5cf6;border:1px solid #8b5cf640">ML</span></td>
+      <td>2</td>
+      <td>6</td>
+      <td>4</td>
+      <td>4</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">0</td>
+      <td class="highlight">0.667</td>
+      <td>0.667</td>
+    </tr>
+    
+    <tr>
+      <td class="rank-cell">8</td>
+      <td>
+        <a href="player-27.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder" style="background:#8b5cf6">S</div>
+          
+          Sam
+        </a>
+      </td>
+      <td><span class="team-pill" style="background:#8b5cf620;color:#8b5cf6;border:1px solid #8b5cf640">ML</span></td>
+      <td>2</td>
+      <td>5</td>
+      <td>4</td>
+      <td>4</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">2</td>
+      <td class="highlight">0.800</td>
+      <td>0.800</td>
+    </tr>
+    
+    <tr>
+      <td class="rank-cell">9</td>
+      <td>
+        <a href="player-28.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder" style="background:#8b5cf6">M</div>
+          
+          Max
+        </a>
+      </td>
+      <td><span class="team-pill" style="background:#8b5cf620;color:#8b5cf6;border:1px solid #8b5cf640">ML</span></td>
+      <td>2</td>
+      <td>5</td>
+      <td>4</td>
+      <td>4</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">1</td>
+      <td class="highlight">0.800</td>
+      <td>0.800</td>
+    </tr>
+    
+    <tr>
+      <td class="rank-cell">10</td>
+      <td>
+        <a href="player-29.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder" style="background:#8b5cf6">M</div>
+          
+          Mike
+        </a>
+      </td>
+      <td><span class="team-pill" style="background:#8b5cf620;color:#8b5cf6;border:1px solid #8b5cf640">ML</span></td>
+      <td>2</td>
+      <td>5</td>
+      <td>3</td>
+      <td>3</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">1</td>
+      <td class="highlight">0.600</td>
+      <td>0.600</td>
+    </tr>
+    
+    <tr>
+      <td class="rank-cell">11</td>
+      <td>
+        <a href="player-30.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder" style="background:#ef4444">T</div>
+          
+          Tommy
+        </a>
+      </td>
+      <td><span class="team-pill" style="background:#ef444420;color:#ef4444;border:1px solid #ef444440">MJ</span></td>
+      <td>2</td>
+      <td>5</td>
+      <td>3</td>
+      <td>3</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">1</td>
+      <td class="highlight">0.600</td>
+      <td>0.600</td>
+    </tr>
+    
+    <tr>
+      <td class="rank-cell">12</td>
+      <td>
+        <a href="player-31.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder" style="background:#ef4444">V</div>
+          
+          Vanessa
+        </a>
+      </td>
+      <td><span class="team-pill" style="background:#ef444420;color:#ef4444;border:1px solid #ef444440">MJ</span></td>
+      <td>2</td>
+      <td>5</td>
+      <td>4</td>
+      <td>4</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">1</td>
+      <td class="highlight">0.800</td>
+      <td>0.800</td>
+    </tr>
+    
+    <tr>
+      <td class="rank-cell">13</td>
+      <td>
+        <a href="player-32.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder" style="background:#ef4444">E</div>
+          
+          Emilie
+        </a>
+      </td>
+      <td><span class="team-pill" style="background:#ef444420;color:#ef4444;border:1px solid #ef444440">MJ</span></td>
+      <td>2</td>
+      <td>6</td>
+      <td>5</td>
+      <td>5</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">0</td>
+      <td class="highlight">0.833</td>
+      <td>0.833</td>
+    </tr>
+    
+    <tr>
+      <td class="rank-cell">14</td>
+      <td>
+        <a href="player-33.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder" style="background:#ef4444">F</div>
+          
+          Fred
+        </a>
+      </td>
+      <td><span class="team-pill" style="background:#ef444420;color:#ef4444;border:1px solid #ef444440">MJ</span></td>
+      <td>2</td>
+      <td>5</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">0</td>
+      <td class="highlight">0.000</td>
+      <td>0.000</td>
+    </tr>
+    
+    <tr>
+      <td class="rank-cell">15</td>
+      <td>
+        <a href="player-34.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder" style="background:#ef4444">C</div>
+          
+          Celine
+        </a>
+      </td>
+      <td><span class="team-pill" style="background:#ef444420;color:#ef4444;border:1px solid #ef444440">MJ</span></td>
+      <td>2</td>
+      <td>5</td>
+      <td>5</td>
+      <td>5</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">1</td>
+      <td class="highlight">1.000</td>
+      <td>1.000</td>
+    </tr>
+    
+    <tr>
+      <td class="rank-cell">16</td>
+      <td>
+        <a href="player-35.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder" style="background:#ef4444">P</div>
+          
+          Phil
+        </a>
+      </td>
+      <td><span class="team-pill" style="background:#ef444420;color:#ef4444;border:1px solid #ef444440">MJ</span></td>
+      <td>2</td>
+      <td>6</td>
+      <td>5</td>
+      <td>5</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">2</td>
+      <td class="highlight">0.833</td>
+      <td>0.833</td>
+    </tr>
+    
+    <tr>
+      <td class="rank-cell">17</td>
+      <td>
+        <a href="player-36.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder" style="background:#ef4444">D</div>
+          
+          Damien
+        </a>
+      </td>
+      <td><span class="team-pill" style="background:#ef444420;color:#ef4444;border:1px solid #ef444440">MJ</span></td>
+      <td>2</td>
+      <td>6</td>
+      <td>5</td>
+      <td>5</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">3</td>
+      <td class="highlight">0.833</td>
+      <td>0.833</td>
+    </tr>
+    
+    <tr>
+      <td class="rank-cell">18</td>
+      <td>
+        <a href="player-37.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder" style="background:#ef4444">R</div>
+          
+          Raph
+        </a>
+      </td>
+      <td><span class="team-pill" style="background:#ef444420;color:#ef4444;border:1px solid #ef444440">MJ</span></td>
+      <td>2</td>
+      <td>6</td>
+      <td>5</td>
+      <td>5</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">1</td>
+      <td class="highlight">0.833</td>
+      <td>0.833</td>
+    </tr>
+    
+    <tr>
+      <td class="rank-cell">19</td>
+      <td>
+        <a href="player-38.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder" style="background:#ef4444">L</div>
+          
+          Lea
+        </a>
+      </td>
+      <td><span class="team-pill" style="background:#ef444420;color:#ef4444;border:1px solid #ef444440">MJ</span></td>
+      <td>2</td>
+      <td>4</td>
+      <td>3</td>
+      <td>3</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">0</td>
+      <td class="highlight">0.750</td>
+      <td>0.750</td>
+    </tr>
+    
+    <tr>
+      <td class="rank-cell">20</td>
+      <td>
+        <a href="player-39.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder" style="background:#ef4444">O</div>
+          
+          Olivier
+        </a>
+      </td>
+      <td><span class="team-pill" style="background:#ef444420;color:#ef4444;border:1px solid #ef444440">MJ</span></td>
+      <td>1</td>
+      <td>3</td>
+      <td>3</td>
+      <td>3</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">1</td>
+      <td class="highlight">1.000</td>
+      <td>1.000</td>
+    </tr>
+    
+    <tr>
+      <td class="rank-cell">21</td>
+      <td>
+        <a href="player-40.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder" style="background:#ef4444">J</div>
+          
+          Jonathan
+        </a>
+      </td>
+      <td><span class="team-pill" style="background:#ef444420;color:#ef4444;border:1px solid #ef444440">MJ</span></td>
+      <td>1</td>
+      <td>3</td>
+      <td>2</td>
+      <td>2</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">2</td>
+      <td class="highlight">0.667</td>
+      <td>0.667</td>
+    </tr>
+    
+    <tr>
+      <td class="rank-cell">22</td>
+      <td>
+        <a href="player-41.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder" style="background:#ef4444">G</div>
+          
+          Guillaume
+        </a>
+      </td>
+      <td><span class="team-pill" style="background:#ef444420;color:#ef4444;border:1px solid #ef444440">MJ</span></td>
+      <td>1</td>
+      <td>2</td>
+      <td>2</td>
+      <td>2</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">0</td>
+      <td class="highlight">1.000</td>
+      <td>1.000</td>
+    </tr>
+    
+    <tr>
+      <td class="rank-cell">23</td>
+      <td>
+        <a href="player-42.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder" style="background:#ef4444">V</div>
+          
+          Val
+        </a>
+      </td>
+      <td><span class="team-pill" style="background:#ef444420;color:#ef4444;border:1px solid #ef444440">MJ</span></td>
+      <td>1</td>
+      <td>2</td>
+      <td>2</td>
+      <td>2</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">1</td>
+      <td class="highlight">1.000</td>
+      <td>1.000</td>
+    </tr>
+    
+    <tr>
+      <td class="rank-cell">24</td>
+      <td>
+        <a href="player-43.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder" style="background:#8b5cf6">S</div>
+          
+          Steff
+        </a>
+      </td>
+      <td><span class="team-pill" style="background:#8b5cf620;color:#8b5cf6;border:1px solid #8b5cf640">ML</span></td>
+      <td>1</td>
+      <td>3</td>
+      <td>2</td>
+      <td>2</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">2</td>
+      <td class="highlight">0.667</td>
+      <td>0.667</td>
+    </tr>
+    
+    <tr>
+      <td class="rank-cell">25</td>
+      <td>
+        <a href="player-44.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder" style="background:#8b5cf6">A</div>
+          
+          Avrile
+        </a>
+      </td>
+      <td><span class="team-pill" style="background:#8b5cf620;color:#8b5cf6;border:1px solid #8b5cf640">ML</span></td>
+      <td>1</td>
+      <td>1</td>
+      <td>1</td>
+      <td>1</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">0</td>
+      <td class="highlight">1.000</td>
+      <td>1.000</td>
+    </tr>
+    
+    <tr>
+      <td class="rank-cell">26</td>
+      <td>
+        <a href="player-45.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder" style="background:#8b5cf6">G</div>
+          
+          Gina
+        </a>
+      </td>
+      <td><span class="team-pill" style="background:#8b5cf620;color:#8b5cf6;border:1px solid #8b5cf640">ML</span></td>
+      <td>1</td>
+      <td>2</td>
+      <td>2</td>
+      <td>2</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">1</td>
+      <td class="highlight">1.000</td>
+      <td>1.000</td>
+    </tr>
+    
+    <tr>
+      <td class="rank-cell">27</td>
+      <td>
+        <a href="player-46.html" class="player-link">
+          
+            <div class="roster-avatar-placeholder" style="background:#8b5cf6">N</div>
+          
+          Nick
+        </a>
+      </td>
+      <td><span class="team-pill" style="background:#8b5cf620;color:#8b5cf6;border:1px solid #8b5cf640">ML</span></td>
+      <td>1</td>
+      <td>2</td>
+      <td>2</td>
+      <td>2</td>
+      <td>0</td>
+      <td>0</td>
+      <td style="color:#ffd700;font-weight:700">1</td>
+      <td class="highlight">1.000</td>
+      <td>1.000</td>
+    </tr>
+    
+  </tbody>
+</table>
+</div>
+
+
+</div>
+
+<footer class="footer">
+  <p>⚾ Norballe &mdash; Ligue de Balle Molle &bull; Toutes les données sont stockées localement</p>
+</footer>
+
+<script src="static/js/app.js"></script>
+
+<script>
+// Tri des colonnes
+const table = document.getElementById('leaderboard-table');
+if (table) {
+  let sortCol = 10, sortAsc = false; // MOY par défaut décroissant
+
+  function sortTable(col, asc) {
+    const tbody = table.querySelector('tbody');
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+    rows.sort((a, b) => {
+      const av = a.cells[col].textContent.trim();
+      const bv = b.cells[col].textContent.trim();
+      const an = parseFloat(av) || 0;
+      const bn = parseFloat(bv) || 0;
+      if (!isNaN(an) && !isNaN(bn)) return asc ? an - bn : bn - an;
+      return asc ? av.localeCompare(bv) : bv.localeCompare(av);
+    });
+    rows.forEach((r, i) => { r.cells[0].textContent = i + 1; tbody.appendChild(r); });
+    table.querySelectorAll('.sort-col').forEach(th => th.classList.remove('sort-active','sort-asc','sort-desc'));
+    const activeTh = table.querySelector(`.sort-col[data-col="${col}"]`);
+    if (activeTh) { activeTh.classList.add('sort-active', asc ? 'sort-asc' : 'sort-desc'); }
+  }
+
+  table.querySelectorAll('.sort-col').forEach(th => {
+    th.style.cursor = 'pointer';
+    th.addEventListener('click', () => {
+      const col = parseInt(th.dataset.col);
+      if (col === sortCol) sortAsc = !sortAsc; else { sortCol = col; sortAsc = false; }
+      sortTable(sortCol, sortAsc);
+    });
+  });
+
+  sortTable(sortCol, sortAsc);
+}
+</script>
+
+</body>
+</html>

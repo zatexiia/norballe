@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Match du 17 Sep 2024 — Ligue de Balle Molle</title>
+  <link rel="stylesheet" href="static/css/style.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>.local-only{display:none!important}.static-banner{display:block!important}</style><div class="static-banner" style="display:none">Site public — lecture seule</div></head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-brand">
+    <a href="index.html" class="brand-link">
+      <span class="brand-icon">⚾</span>
+      <span class="brand-name">NORBALLE</span>
+    </a>
+  </div>
+  <ul class="navbar-menu">
+    <li><a href="index.html" class="nav-link ">Tableau de bord</a></li>
+    <li><a href="leaderboard.html" class="nav-link ">Classement</a></li>
+    <li><a href="head-to-head.html" class="nav-link ">Face-à-face</a></li>
+    <li><a href="joueurs.html" class="nav-link ">Joueurs</a></li>
+    <li><a href="matches.html" class="nav-link active">Matchs</a></li>
+    <li class="local-only"><a href="/match/add" class="nav-link nav-cta">+ Nouveau match</a></li>
+    <li class="local-only"><a href="/settings" class="nav-link ">⚙</a></li>
+    <li class="local-only"><a href="/publier" class="nav-link nav-publish ">↑ Publier</a></li>
+  </ul>
+</nav>
+
+<div class="container">
+  
+    
+  
+
+  
+<div class="page-header-row">
+  <a href="matches.html" class="back-link">← Matchs</a>
+  <div class="header-actions">
+    <a href="/match/8/edit" class="btn btn-secondary">Modifier</a>
+    <form method="POST" action="/match/8/delete"
+          onsubmit="return confirm('Supprimer ce match?')">
+      <button type="submit" class="btn btn-danger">Supprimer</button>
+    </form>
+  </div>
+</div>
+
+<div class="scoreboard">
+  <div class="scoreboard-date">17 Sep 2024</div>
+  <div class="scoreboard-main">
+    <div class="scoreboard-team scoreboard-winner">
+      <div class="scoreboard-team-name" style="color: #8b5cf6">Mythes et Légendes</div>
+      <div class="scoreboard-score" style="color: #8b5cf6">8</div>
+      <div class="scoreboard-label">Locale</div>
+    </div>
+    <div class="scoreboard-vs">VS</div>
+    <div class="scoreboard-team ">
+      <div class="scoreboard-team-name" style="color: #ef4444">Mittes Jaegers</div>
+      <div class="scoreboard-score" style="color: #ef4444">7</div>
+      <div class="scoreboard-label">Visiteur</div>
+    </div>
+  </div>
+  
+  
+</div>
+
+
+
+
+<div class="match-team-stats">
+  <h3 style="color: #8b5cf6; border-bottom: 2px solid #8b5cf6; padding-bottom: 0.5rem">Mythes et Légendes</h3>
+  
+  <div class="table-responsive">
+  <table class="stats-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Joueur</th>
+        <th data-tip="Passages au bâton">AB</th>
+        <th data-tip="Coups sûrs (Hits)">H</th>
+        <th data-tip="Simples (1 but)">1B</th>
+        <th data-tip="Doubles (2 buts)">2B</th>
+        <th data-tip="Coups de circuit">CC</th>
+        <th data-tip="Tours complets (points marqués)">TC</th>
+        <th data-tip="Moyenne au bâton (H ÷ AB)">MOY</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+      <tr>
+        <td class="num-cell">—</td>
+        <td>
+          <a href="player-21.html" class="player-link">Antoine</a>
+          
+        </td>
+        <td>3</td>
+        <td>2</td>
+        <td>2</td>
+        <td>0</td>
+        <td>0</td>
+        <td style="color:#ffd700;font-weight:700">2</td>
+        <td class="highlight">0.667</td>
+      </tr>
+      
+      <tr>
+        <td class="num-cell">—</td>
+        <td>
+          <a href="player-44.html" class="player-link">Avrile</a>
+          
+        </td>
+        <td>1</td>
+        <td>1</td>
+        <td>1</td>
+        <td>0</td>
+        <td>0</td>
+        <td style="color:#ffd700;font-weight:700">0</td>
+        <td class="highlight">1.000</td>
+      </tr>
+      
+      <tr>
+        <td class="num-cell">—</td>
+        <td>
+          <a href="player-25.html" class="player-link">Charly</a>
+          
+        </td>
+        <td>2</td>
+        <td>2</td>
+        <td>2</td>
+        <td>0</td>
+        <td>0</td>
+        <td style="color:#ffd700;font-weight:700">1</td>
+        <td class="highlight">1.000</td>
+      </tr>
+      
+      <tr>
+        <td class="num-cell">—</td>
+        <td>
+          <a href="player-45.html" class="player-link">Gina</a>
+          
+        </td>
+        <td>2</td>
+        <td>2</td>
+        <td>2</td>
+        <td>0</td>
+        <td>0</td>
+        <td style="color:#ffd700;font-weight:700">1</td>
+        <td class="highlight">1.000</td>
+      </tr>
+      
+      <tr>
+        <td class="num-cell">—</td>
+        <td>
+          <a href="player-26.html" class="player-link">Killian</a>
+          
+        </td>
+        <td>3</td>
+        <td>2</td>
+        <td>2</td>
+        <td>0</td>
+        <td>0</td>
+        <td style="color:#ffd700;font-weight:700">0</td>
+        <td class="highlight">0.667</td>
+      </tr>
+      
+      <tr>
+        <td class="num-cell">—</td>
+        <td>
+          <a href="player-23.html" class="player-link">Marianne</a>
+          
+        </td>
+        <td>3</td>
+        <td>2</td>
+        <td>2</td>
+        <td>0</td>
+        <td>0</td>
+        <td style="color:#ffd700;font-weight:700">0</td>
+        <td class="highlight">0.667</td>
+      </tr>
+      
+      <tr>
+        <td class="num-cell">—</td>
+        <td>
+          <a href="player-28.html" class="player-link">Max</a>
+          
+        </td>
+        <td>2</td>
+        <td>2</td>
+        <td>2</td>
+        <td>0</td>
+        <td>0</td>
+        <td style="color:#ffd700;font-weight:700">0</td>
+        <td class="highlight">1.000</td>
+      </tr>
+      
+      <tr>
+        <td class="num-cell">—</td>
+        <td>
+          <a href="player-20.html" class="player-link">Melanie</a>
+          
+        </td>
+        <td>1</td>
+        <td>1</td>
+        <td>1</td>
+        <td>0</td>
+        <td>0</td>
+        <td style="color:#ffd700;font-weight:700">0</td>
+        <td class="highlight">1.000</td>
+      </tr>
+      
+      <tr>
+        <td class="num-cell">—</td>
+        <td>
+          <a href="player-29.html" class="player-link">Mike</a>
+          
+        </td>
+        <td>2</td>
+        <td>2</td>
+        <td>2</td>
+        <td>0</td>
+        <td>0</td>
+        <td style="color:#ffd700;font-weight:700">1</td>
+        <td class="highlight">1.000</td>
+      </tr>
+      
+      <tr>
+        <td class="num-cell">—</td>
+        <td>
+          <a href="player-24.html" class="player-link">Niccolo</a>
+          
+        </td>
+        <td>2</td>
+        <td>2</td>
+        <td>2</td>
+        <td>0</td>
+        <td>0</td>
+        <td style="color:#ffd700;font-weight:700">1</td>
+        <td class="highlight">1.000</td>
+      </tr>
+      
+      <tr>
+        <td class="num-cell">—</td>
+        <td>
+          <a href="player-46.html" class="player-link">Nick</a>
+          
+        </td>
+        <td>2</td>
+        <td>2</td>
+        <td>2</td>
+        <td>0</td>
+        <td>0</td>
+        <td style="color:#ffd700;font-weight:700">1</td>
+        <td class="highlight">1.000</td>
+      </tr>
+      
+      <tr>
+        <td class="num-cell">—</td>
+        <td>
+          <a href="player-27.html" class="player-link">Sam</a>
+          
+        </td>
+        <td>2</td>
+        <td>2</td>
+        <td>2</td>
+        <td>0</td>
+        <td>0</td>
+        <td style="color:#ffd700;font-weight:700">1</td>
+        <td class="highlight">1.000</td>
+      </tr>
+      
+      <tr>
+        <td class="num-cell">—</td>
+        <td>
+          <a href="player-43.html" class="player-link">Steff</a>
+          
+        </td>
+        <td>3</td>
+        <td>2</td>
+        <td>2</td>
+        <td>0</td>
+        <td>0</td>
+        <td style="color:#ffd700;font-weight:700">2</td>
+        <td class="highlight">0.667</td>
+      </tr>
+      
+    </tbody>
+    <tfoot>
+      <tr class="totals-row">
+        <td colspan="2"><strong>TOTAL</strong></td>
+        <td>28</td>
+        <td>24</td>
+        <td>24</td>
+        <td>0</td>
+        <td>0</td>
+        <td style="color:#ffd700;font-weight:700">10</td>
+        <td>—</td>
+      </tr>
+    </tfoot>
+  </table>
+  </div>
+  
+</div>
+
+
+<div class="match-team-stats">
+  <h3 style="color: #ef4444; border-bottom: 2px solid #ef4444; padding-bottom: 0.5rem">Mittes Jaegers</h3>
+  
+  <div class="table-responsive">
+  <table class="stats-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Joueur</th>
+        <th data-tip="Passages au bâton">AB</th>
+        <th data-tip="Coups sûrs (Hits)">H</th>
+        <th data-tip="Simples (1 but)">1B</th>
+        <th data-tip="Doubles (2 buts)">2B</th>
+        <th data-tip="Coups de circuit">CC</th>
+        <th data-tip="Tours complets (points marqués)">TC</th>
+        <th data-tip="Moyenne au bâton (H ÷ AB)">MOY</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+      <tr>
+        <td class="num-cell">—</td>
+        <td>
+          <a href="player-34.html" class="player-link">Celine</a>
+          
+        </td>
+        <td>2</td>
+        <td>2</td>
+        <td>2</td>
+        <td>0</td>
+        <td>0</td>
+        <td style="color:#ffd700;font-weight:700">1</td>
+        <td class="highlight">1.000</td>
+      </tr>
+      
+      <tr>
+        <td class="num-cell">—</td>
+        <td>
+          <a href="player-36.html" class="player-link">Damien</a>
+          
+        </td>
+        <td>3</td>
+        <td>2</td>
+        <td>2</td>
+        <td>0</td>
+        <td>0</td>
+        <td style="color:#ffd700;font-weight:700">2</td>
+        <td class="highlight">0.667</td>
+      </tr>
+      
+      <tr>
+        <td class="num-cell">—</td>
+        <td>
+          <a href="player-32.html" class="player-link">Emilie</a>
+          
+        </td>
+        <td>3</td>
+        <td>2</td>
+        <td>2</td>
+        <td>0</td>
+        <td>0</td>
+        <td style="color:#ffd700;font-weight:700">0</td>
+        <td class="highlight">0.667</td>
+      </tr>
+      
+      <tr>
+        <td class="num-cell">—</td>
+        <td>
+          <a href="player-33.html" class="player-link">Fred</a>
+          
+        </td>
+        <td>2</td>
+        <td>0</td>
+        <td>0</td>
+        <td>0</td>
+        <td>0</td>
+        <td style="color:#ffd700;font-weight:700">0</td>
+        <td class="highlight">0.000</td>
+      </tr>
+      
+      <tr>
+        <td class="num-cell">—</td>
+        <td>
+          <a href="player-41.html" class="player-link">Guillaume</a>
+          
+        </td>
+        <td>2</td>
+        <td>2</td>
+        <td>2</td>
+        <td>0</td>
+        <td>0</td>
+        <td style="color:#ffd700;font-weight:700">0</td>
+        <td class="highlight">1.000</td>
+      </tr>
+      
+      <tr>
+        <td class="num-cell">—</td>
+        <td>
+          <a href="player-40.html" class="player-link">Jonathan</a>
+          
+        </td>
+        <td>3</td>
+        <td>2</td>
+        <td>2</td>
+        <td>0</td>
+        <td>0</td>
+        <td style="color:#ffd700;font-weight:700">2</td>
+        <td class="highlight">0.667</td>
+      </tr>
+      
+      <tr>
+        <td class="num-cell">—</td>
+        <td>
+          <a href="player-38.html" class="player-link">Lea</a>
+          
+        </td>
+        <td>1</td>
+        <td>0</td>
+        <td>0</td>
+        <td>0</td>
+        <td>0</td>
+        <td style="color:#ffd700;font-weight:700">0</td>
+        <td class="highlight">0.000</td>
+      </tr>
+      
+      <tr>
+        <td class="num-cell">—</td>
+        <td>
+          <a href="player-35.html" class="player-link">Phil</a>
+          
+        </td>
+        <td>3</td>
+        <td>2</td>
+        <td>2</td>
+        <td>0</td>
+        <td>0</td>
+        <td style="color:#ffd700;font-weight:700">0</td>
+        <td class="highlight">0.667</td>
+      </tr>
+      
+      <tr>
+        <td class="num-cell">—</td>
+        <td>
+          <a href="player-37.html" class="player-link">Raph</a>
+          
+        </td>
+        <td>3</td>
+        <td>2</td>
+        <td>2</td>
+        <td>0</td>
+        <td>0</td>
+        <td style="color:#ffd700;font-weight:700">0</td>
+        <td class="highlight">0.667</td>
+      </tr>
+      
+      <tr>
+        <td class="num-cell">—</td>
+        <td>
+          <a href="player-30.html" class="player-link">Tommy</a>
+          
+        </td>
+        <td>2</td>
+        <td>1</td>
+        <td>1</td>
+        <td>0</td>
+        <td>0</td>
+        <td style="color:#ffd700;font-weight:700">0</td>
+        <td class="highlight">0.500</td>
+      </tr>
+      
+      <tr>
+        <td class="num-cell">—</td>
+        <td>
+          <a href="player-42.html" class="player-link">Val</a>
+          
+        </td>
+        <td>2</td>
+        <td>2</td>
+        <td>2</td>
+        <td>0</td>
+        <td>0</td>
+        <td style="color:#ffd700;font-weight:700">1</td>
+        <td class="highlight">1.000</td>
+      </tr>
+      
+      <tr>
+        <td class="num-cell">—</td>
+        <td>
+          <a href="player-31.html" class="player-link">Vanessa</a>
+          
+        </td>
+        <td>2</td>
+        <td>2</td>
+        <td>2</td>
+        <td>0</td>
+        <td>0</td>
+        <td style="color:#ffd700;font-weight:700">1</td>
+        <td class="highlight">1.000</td>
+      </tr>
+      
+    </tbody>
+    <tfoot>
+      <tr class="totals-row">
+        <td colspan="2"><strong>TOTAL</strong></td>
+        <td>28</td>
+        <td>19</td>
+        <td>19</td>
+        <td>0</td>
+        <td>0</td>
+        <td style="color:#ffd700;font-weight:700">7</td>
+        <td>—</td>
+      </tr>
+    </tfoot>
+  </table>
+  </div>
+  
+</div>
+
+
+</div>
+
+<footer class="footer">
+  <p>⚾ Norballe &mdash; Ligue de Balle Molle &bull; Toutes les données sont stockées localement</p>
+</footer>
+
+<script src="static/js/app.js"></script>
+
+</body>
+</html>

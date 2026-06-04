@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Publier{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Publier sur GitHub Pages</h1>
+</div>
+
+{% if steps is none %}
+<div class="form-card" style="max-width:560px">
+  <p style="color:var(--text-muted);margin-bottom:1.5rem;line-height:1.7">
+    Génère les pages statiques depuis ta base de données et les pousse sur GitHub.
+    Le site public se met à jour automatiquement.
+  </p>
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;margin-bottom:1.5rem;font-size:0.82rem;color:var(--text-muted)">
+    <div style="margin-bottom:0.4rem">Ce que ça fait :</div>
+    <div>① Génère toutes les pages HTML dans <code>docs/</code></div>
+    <div>② <code>git add docs/</code></div>
+    <div>③ <code>git commit -m "maj stats DATE"</code></div>
+    <div>④ <code>git push</code></div>
+  </div>
+  <form method="POST" id="publish-form">
+    <button type="submit" class="btn btn-publish btn-lg" id="publish-btn"
+            onclick="this.textContent='Publication en cours...';this.disabled=true;this.form.submit()">
+      ↑ Générer et publier
+    </button>
+  </form>
+</div>
+
+{% else %}
+
+<div class="form-card" style="max-width:560px">
+  {% for s in steps %}
+  <div class="publish-step {% if s.ok %}step-ok{% else %}step-err{% endif %}">
+    <span class="step-icon">{{ '✓' if s.ok else '✗' }}</span>
+    <div class="step-body">
+      <div class="step-label">{{ s.label }}</div>
+      {% if s.out %}
+      <pre class="step-out">{{ s.out }}</pre>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+
+  {% if ok %}
+  <div class="publish-result publish-result-ok">
+    Site publié ! Les changements seront visibles dans ~1 minute sur GitHub Pages.
+  </div>
+  {% else %}
+  <div class="publish-result publish-result-err">
+    Erreur lors de la publication. Vérifie que git est configuré et que le repo GitHub existe.
+  </div>
+  {% endif %}
+
+  <div style="margin-top:1.25rem">
+    <a href="{{ url_for('publier') }}" class="btn btn-secondary">Republier</a>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary" style="margin-left:0.5rem">Retour au tableau de bord</a>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

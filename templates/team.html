@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+{% block title %}{{ team.name }}{% endblock %}
+
+{% block content %}
+<div class="team-hero" style="--team-color: {{ team.color }}; border-left: 6px solid {{ team.color }}">
+  <div class="team-hero-left">
+    <div class="team-abbr-big" style="background: {{ team.color }}">{{ team.abbr }}</div>
+    <div>
+      <h1 class="team-hero-name">{{ team.name }}</h1>
+      <div class="team-record-big">{{ wins }}V &nbsp;–&nbsp; {{ losses }}D{% if ties > 0 %} &nbsp;–&nbsp; {{ ties }}N{% endif %}</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:0.75rem">
+    <a href="{{ url_for('team_csv', team_id=team.id) }}" class="btn btn-secondary">Export CSV</a>
+    <a href="{{ url_for('player_add', team_id=team.id) }}" class="btn btn-primary">+ Ajouter un joueur</a>
+  </div>
+</div>
+
+<!-- Team Totals -->
+<div class="section-title">Statistiques collectives</div>
+<div class="stats-bar">
+  {% set stats = [
+    ('MOY', totals.avg or '.000',  'Moyenne au bâton (Hits ÷ AB)'),
+    ('CC',  totals.hr or 0,        'Coups de circuit'),
+    ('TC',  totals.runs or 0,      'Tours complets (points)'),
+    ('H',   totals.hits or 0,      'Coups sûrs'),
+    ('1B',  totals.singles or 0,   'Simples'),
+    ('2B',  totals.doubles or 0,   'Doubles'),
+    ('AB',  totals.ab or 0,        'Passages au bâton'),
+    ('SLG', totals.slg or '.000',  'Puissance au bâton (Slugging)'),
+  ] %}
+  {% for label, val, tip in stats %}
+  <div class="stat-box" data-tip="{{ tip }}">
+    <span class="stat-box-val">{{ val }}</span>
+    <span class="stat-box-label">{{ label }}</span>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Graphique moyennes par joueur -->
+{% if players|length > 1 %}
+<div class="section-title">Moyenne au bâton par joueur</div>
+<div class="chart-container" style="max-height:260px">
+  <canvas id="teamAvgChart"></canvas>
+</div>
+{% endif %}
+
+<!-- Roster table -->
+<div class="section-title">Effectif</div>
+{% if players %}
+<div class="table-responsive">
+<table class="stats-table">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Joueur</th>
+      <th data-tip="Position">Pos.</th>
+      <th data-tip="Matchs joués">MJ</th>
+      <th data-tip="Passages au bâton">AB</th>
+      <th data-tip="Coups sûrs">H</th>
+      <th data-tip="Simples">1B</th>
+      <th data-tip="Doubles">2B</th>
+      <th data-tip="Coups de circuit">CC</th>
+      <th data-tip="Tours complets (points)">TC</th>
+      <th data-tip="Moyenne au bâton (H ÷ AB)">MOY</th>
+      <th data-tip="Puissance au bâton">SLG</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for ps in players %}
+    {% set p = ps.player %}
+    <tr>
+      <td class="num-cell">{{ p.number or '—' }}</td>
+      <td>
+        <a href="{{ url_for('player', player_id=p.id) }}" class="player-link">
+          {% if p.photo_path %}
+            <img class="roster-avatar" src="/uploads/{{ p.photo_path }}" alt="{{ p.name }}"/>
+          {% else %}
+            <div class="roster-avatar-placeholder">{{ p.name[0] }}</div>
+          {% endif %}
+          {{ p.name }}
+          {% if not p.active %}<span class="badge-inactive">Inactif</span>{% endif %}
+        </a>
+      </td>
+      <td>{{ p.position or '—' }}</td>
+      <td>{{ ps.gp or 0 }}</td>
+      <td>{{ ps.ab or 0 }}</td>
+      <td>{{ ps.hits or 0 }}</td>
+      <td>{{ ps.singles or 0 }}</td>
+      <td>{{ ps.doubles or 0 }}</td>
+      <td>{{ ps.hr or 0 }}</td>
+      <td style="color:#ffd700;font-weight:700">{{ ps.runs or 0 }}</td>
+      <td class="highlight">{{ ps.avg or '.000' }}</td>
+      <td>{{ ps.slg or '.000' }}</td>
+      <td class="actions-cell">
+        <div class="row-actions">
+          <a href="{{ url_for('player_edit', player_id=p.id) }}" class="btn btn-xs btn-secondary">Modifier</a>
+          <form method="POST" action="{{ url_for('player_delete', player_id=p.id) }}"
+                onsubmit="return confirm('Supprimer {{ p.name }} et toutes ses statistiques ?')">
+            <button type="submit" class="btn btn-xs btn-danger">Supprimer</button>
+          </form>
+          {% if other_teams %}
+          <form method="POST" action="{{ url_for('player_transfer', player_id=p.id) }}" class="transfer-form">
+            <select name="new_team_id" class="form-select form-select-xs">
+              {% for ot in other_teams %}
+              <option value="{{ ot.id }}">→ {{ ot.abbr }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-xs btn-secondary">Mv</button>
+          </form>
+          {% endif %}
+        </div>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="empty-state">
+  <p>Aucun joueur dans cette équipe.</p>
+  <a href="{{ url_for('player_add', team_id=team.id) }}" class="btn btn-primary">Ajouter le premier joueur</a>
+</div>
+{% endif %}
+
+<!-- Match history -->
+<div class="section-title">Historique des matchs</div>
+{% if matches %}
+<div class="matches-list">
+  {% for m in matches %}
+  <a href="{{ url_for('match_detail', match_id=m.id) }}" class="match-row">
+    <span class="match-date">{{ m.date|format_date }}</span>
+    <div class="match-teams">
+      <span class="match-team {% if m.home_team_id == team.id %}match-team-us{% endif %}" style="color: {{ m.home_color }}">{{ m.home_name }}</span>
+      <span class="match-score">{{ m.home_score }} – {{ m.away_score }}</span>
+      <span class="match-team {% if m.away_team_id == team.id %}match-team-us{% endif %}" style="color: {{ m.away_color }}">{{ m.away_name }}</span>
+    </div>
+    {% set our_score = m.home_score if m.home_team_id == team.id else m.away_score %}
+    {% set their_score = m.away_score if m.home_team_id == team.id else m.home_score %}
+    {% if our_score > their_score %}
+      <span class="badge-win">V</span>
+    {% elif our_score < their_score %}
+      <span class="badge-loss">D</span>
+    {% else %}
+      <span class="badge-tie">N</span>
+    {% endif %}
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<p class="empty-msg">Aucun match enregistré.</p>
+{% endif %}
+
+{% endblock %}
+{% block scripts %}
+{% if players|length > 1 %}
+<script>
+const teamPlayers = [{% for ps in players if ps.avg and ps.avg != '.000' %}
+  { name: "{{ ps.player.name }}", avg: {{ ps.avg or 0 }}, hr: {{ ps.hr or 0 }}, rbi: {{ ps.rbi or 0 }} },
+{% endfor %}].sort((a, b) => b.avg - a.avg);
+
+new Chart(document.getElementById('teamAvgChart'), {
+  type: 'bar',
+  data: {
+    labels: teamPlayers.map(p => p.name),
+    datasets: [{
+      label: 'Moyenne au bâton',
+      data: teamPlayers.map(p => p.avg),
+      backgroundColor: '{{ team.color }}99',
+      borderColor: '{{ team.color }}',
+      borderWidth: 1,
+      borderRadius: 4,
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { color: '#8b949e', callback: v => v.toFixed(3) }, grid: { color: '#21262d' }, min: 0, max: 1 },
+      y: { ticks: { color: '#e6edf3' }, grid: { color: '#21262d' } }
+    }
+  }
+});
+</script>
+{% endif %}
+{% endblock %}
